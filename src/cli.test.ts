@@ -1,0 +1,51 @@
+import { describe, expect, test } from "bun:test"
+import { homedir } from "node:os"
+import { join } from "node:path"
+import { run, type Context } from "./cli.ts"
+
+function harness(env: Record<string, string | undefined> = {}) {
+  const out: string[] = []
+  const err: string[] = []
+  const opened: Context[] = []
+  const io = {
+    env,
+    out: (line: string) => out.push(line),
+    err: (line: string) => err.push(line),
+    openPicker: async (ctx: Context) => {
+      opened.push(ctx)
+      return 0
+    },
+  }
+  return { io, out, err, opened }
+}
+
+describe("dye cli", () => {
+  test("no arguments opens the picker with ~/dotfiles by default", async () => {
+    const h = harness()
+    expect(await run([], h.io)).toBe(0)
+    expect(h.opened[0]?.dotfiles).toBe(join(homedir(), "dotfiles"))
+  })
+
+  test("DYE_DOTFILES overrides the dotfiles path, expanding ~", async () => {
+    const h = harness({ DYE_DOTFILES: "~/elsewhere" })
+    await run([], h.io)
+    expect(h.opened[0]?.dotfiles).toBe(join(homedir(), "elsewhere"))
+  })
+
+  test("apply rejects a missing or unknown Theme", async () => {
+    const missing = harness()
+    expect(await run(["apply"], missing.io)).toBe(2)
+    expect(missing.err.join("\n")).toContain("usage: dye apply <theme>")
+
+    const unknown = harness()
+    expect(await run(["apply", "nope"], unknown.io)).toBe(1)
+    expect(unknown.err.join("\n")).toContain('unknown Theme "nope"')
+  })
+
+  test("an unknown command fails with usage", async () => {
+    const h = harness()
+    expect(await run(["frobnicate"], h.io)).toBe(2)
+    expect(h.err.join("\n")).toContain("Usage:")
+    expect(h.opened).toHaveLength(0)
+  })
+})
