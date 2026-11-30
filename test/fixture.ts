@@ -35,6 +35,16 @@ type Handler = (cmd: string, args: string[]) => ExecResult | undefined
 
 const ok = (stdout = ""): ExecResult => ({ code: 0, stdout, stderr: "" })
 
+/** `defaults export` output for Rex holding these imported themes. */
+export function rexDefaults(themes: { name: string; sourceFile?: string }[]): string {
+  const json = JSON.stringify(
+    themes.map((t, i) => ({ id: `custom-${i}`, name: t.name, source: t.sourceFile ? { ghosttyFile: { fileName: t.sourceFile } } : {} })),
+  )
+  return `<plist><dict>\n\t<key>Workspace.customThemes</key>\n\t<data>\n\t${Buffer.from(json).toString("base64")}\n\t</data>\n</dict></plist>\n`
+}
+
+const REX_THEMES = rexDefaults([{ name: "catppuccin-mocha" }, { name: "catppuccin-latte" }])
+
 const REX_CLIENTS = JSON.stringify({
   clients: [{ client_id: "client:app", info: { kind: "app" }, connection_state: "connected" }],
 })
@@ -59,6 +69,7 @@ export function stubSystem(opts: { handlers?: Handler[]; files?: Record<string, 
         if (res) return res
       }
       if (cmd.endsWith("/rex") && args.includes("ls")) return ok(REX_CLIENTS)
+      if (cmd === "defaults") return ok(REX_THEMES)
       return ok()
     },
     async interactive(cmd, args) {

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
-import { FIXTURE_FILES, git, makeDotfiles, stubSystem } from "../test/fixture.ts"
-import { apply, ApplyError } from "./apply.ts"
+import { FIXTURE_FILES, git, makeDotfiles, rexDefaults, stubSystem } from "../test/fixture.ts"
+import { apply, ApplyError, type Install } from "./apply.ts"
 import { findTheme, loadCatalog, type Theme } from "./catalog.ts"
 import { PATHS } from "./dotfiles.ts"
 
@@ -22,14 +22,43 @@ const INSTALLED = {
   [`${PATHS.btopThemes}/catppuccin_latte.theme`]: 'theme[main_bg]="#eff1f5"\n',
 }
 
-async function setup(files = INSTALLED, opts: Parameters<typeof stubSystem>[0] = {}) {
+async function setup(files = INSTALLED, opts: Parameters<typeof stubSystem>[0] & { theme?: Theme; accept?: boolean } = {}) {
   const dotfiles = await makeDotfiles(files)
   const stub = stubSystem(opts)
   const lines: string[] = []
-  const run = () => apply(latte, { dotfiles, catalog, system: stub.system, log: (l) => lines.push(l) })
+  const asked: Install[][] = []
+  const run = () =>
+    apply(opts.theme ?? latte, {
+      dotfiles,
+      catalog,
+      system: stub.system,
+      log: (l) => lines.push(l),
+      confirm: async (installs) => {
+        asked.push(installs)
+        return opts.accept ?? true
+      },
+    })
   const read = (rel: string) => readFile(join(dotfiles, rel), "utf8")
-  return { dotfiles, ...stub, lines, run, read }
+  const exists = (rel: string) => Bun.file(join(dotfiles, rel)).exists()
+  return { dotfiles, ...stub, lines, asked, run, read, exists }
 }
+
+const sha = (body: string) => new Bun.CryptoHasher("sha256").update(body).digest("hex")
+const PIN = "a".repeat(40)
+const EZA = { url: `https://example.com/eza/${PIN}/latte.yml`, body: "colourful: true # fetched latte\n" }
+const BTOP = { url: `https://example.com/btop/${PIN}/latte_x.theme`, body: 'theme[main_bg]="#eff1f5"\n' }
+
+/** Latte with its fetched Ports pointed at stub URLs, plus a plugin dye.lua doesn't list yet. */
+const fetchedLatte: Theme = {
+  ...latte,
+  ports: {
+    ...latte.ports,
+    eza: { kind: "file", url: EZA.url, sha256: sha(EZA.body), fileName: "latte.yml" },
+    btop: { kind: "file", url: BTOP.url, sha256: sha(BTOP.body), fileName: "latte_x.theme" },
+    nvim: { kind: "nvim", repo: "rebelot/kanagawa.nvim", colorscheme: "kanagawa-lotus" },
+  },
+}
+const FETCHABLE = { [EZA.url]: EZA.body, [BTOP.url]: BTOP.body }
 
 describe("Apply", () => {
   test("writes every Target's file, stages it, and rebuilds", async () => {
@@ -93,5 +122,54 @@ describe("Apply", () => {
     await t.run()
     expect(t.calls.filter((c) => c.cmd === "sudo").length).toBe(rebuilds)
     expect(t.lines.at(-1)).toBe("already on Catppuccin Latte")
+  })
+
+  test("Installs missing Ports after one confirmation, and stages them", async () => {
+    const t = await setup(FIXTURE_FILES, { theme: fetchedLatte, files: FETCHABLE })
+    await t.run()
+
+    expect(t.asked).toHaveLength(1)
+    expect(t.asked[0]?.map((i) => i.target)).toEqual(["eza", "btop", "nvim"])
+    expect(await t.read(`${PATHS.ezaThemes}/latte.yml`)).toBe(EZA.body)
+    expect(await t.read(PATHS.ezaTheme)).toBe(EZA.body)
+    expect(await t.read(`${PATHS.btopThemes}/latte_x.theme`)).toBe(BTOP.body)
+    expect(await t.read(PATHS.btopConf)).toContain('color_theme = "latte_x"')
+
+    // the new plugin is active and the one already listed stays, lazily
+    const lua = await t.read(PATHS.nvimDye)
+    expect(lua).toContain('"rebelot/kanagawa.nvim",\n\t\tlazy = false')
+    expect(lua).toContain('"catppuccin/nvim",\n\t\tname = "catppuccin",\n\t\tlazy = true')
+
+    const staged = git(t.dotfiles, "diff", "--cached", "--name-only")
+    expect(staged).toContain(`${PATHS.ezaThemes}/latte.yml`)
+    expect(staged).toContain(`${PATHS.btopThemes}/latte_x.theme`)
+  })
+
+  test("a Theme Rex hasn't imported is listed as an Install", async () => {
+    const t = await setup(INSTALLED, { handlers: [(cmd) => (cmd === "defaults" ? { code: 0, stdout: rexDefaults([]), stderr: "" } : undefined)] })
+    const result = await t.run()
+    expect(t.asked[0]?.map((i) => i.target)).toEqual(["rex"])
+    expect(result.rexImport).toBe(true)
+  })
+
+  test("declining the Install prompt changes and fetches nothing", async () => {
+    const t = await setup(FIXTURE_FILES, { theme: fetchedLatte, files: FETCHABLE, accept: false })
+    await expect(t.run()).rejects.toThrow("cancelled; nothing was changed")
+    expect(t.fetched).toEqual([])
+    expect(git(t.dotfiles, "status", "--porcelain").trim()).toBe("")
+  })
+
+  test("a fetched Port whose hash doesn't match is refused before writing", async () => {
+    const t = await setup(FIXTURE_FILES, { theme: fetchedLatte, files: { ...FETCHABLE, [BTOP.url]: "tampered" } })
+    await expect(t.run()).rejects.toThrow(/latte_x.theme has sha256 .*, expected/)
+    expect(git(t.dotfiles, "status", "--porcelain").trim()).toBe("")
+  })
+
+  test("a failed rebuild removes the Ports this Apply Installed", async () => {
+    const t = await setup(FIXTURE_FILES, { theme: fetchedLatte, files: FETCHABLE, rebuild: 1 })
+    await expect(t.run()).rejects.toThrow("darwin-rebuild failed")
+    expect(await t.exists(`${PATHS.ezaThemes}/latte.yml`)).toBe(false)
+    expect(await t.exists(`${PATHS.btopThemes}/latte_x.theme`)).toBe(false)
+    expect(git(t.dotfiles, "status", "--porcelain").trim()).toBe("")
   })
 })
