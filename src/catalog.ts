@@ -93,7 +93,7 @@ function parseTheme(id: string, raw: unknown): Theme {
 
   const fzf = port("fzf")
   const rawColors: unknown[] = Array.isArray(fzf.table.colors) ? fzf.table.colors : []
-  const colors = rawColors.filter((c): c is string => typeof c === "string" && /^[\w+-]+:\S+$/.test(c))
+  const colors = rawColors.filter((c): c is string => typeof c === "string" && /^[\w+-]+:[\w#:-]+$/.test(c))
   if (colors.length === 0 || colors.length !== rawColors.length) {
     throw fzf.fail(`"colors" must be a list like ["bg:#1e1e2e", ...]`)
   }
