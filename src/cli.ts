@@ -1,6 +1,7 @@
 import { apply, ApplyError } from "./apply.ts"
 import { CatalogError, findTheme, loadCatalog, type Theme } from "./catalog.ts"
 import { readCurrent, resolveDotfiles } from "./dotfiles.ts"
+import { reload } from "./reload.ts"
 import { checkSetup } from "./setup.ts"
 import type { System } from "./system.ts"
 
@@ -84,7 +85,7 @@ export async function run(args: string[], io: Io): Promise<number> {
         return 1
       }
       try {
-        await apply(theme, {
+        const result = await apply(theme, {
           dotfiles: ctx.dotfiles,
           catalog: ctx.catalog,
           system: io.system,
@@ -95,6 +96,7 @@ export async function run(args: string[], io: Io): Promise<number> {
             return yes || io.system.confirm("Install them and Apply?")
           },
         })
+        await reload(theme, { dotfiles: ctx.dotfiles, system: io.system, log: io.out, rexImport: result.rexImport })
       } catch (error) {
         if (!(error instanceof ApplyError)) throw error
         io.err(error.message)

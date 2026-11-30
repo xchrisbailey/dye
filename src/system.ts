@@ -3,7 +3,7 @@ export type ExecResult = { code: number; stdout: string; stderr: string }
 
 export type System = {
   /** Run a command and capture its output. */
-  exec(cmd: string, args: string[], opts?: { env?: Record<string, string> }): Promise<ExecResult>
+  exec(cmd: string, args: string[], opts?: { env?: Record<string, string>; timeoutMs?: number }): Promise<ExecResult>
   /** Run a command attached to the terminal (sudo prompts, rebuild progress). Returns the exit code. */
   interactive(cmd: string, args: string[]): Promise<number>
   /** Download a URL's body. */
@@ -24,6 +24,7 @@ export const realSystem: System = {
         stdout: "pipe",
         stderr: "pipe",
         env: opts?.env ? { ...process.env, ...opts.env } : process.env,
+        timeout: opts?.timeoutMs,
       })
       const [stdout, stderr, code] = await Promise.all([
         new Response(proc.stdout).text(),
