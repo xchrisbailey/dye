@@ -50,6 +50,10 @@ export function stubSystem(opts: { handlers?: Handler[]; files?: Record<string, 
   const system: System = {
     async exec(cmd, args) {
       calls.push({ cmd, args })
+      if (cmd === "git") {
+        const proc = Bun.spawnSync(["git", ...args])
+        return { code: proc.exitCode, stdout: proc.stdout.toString(), stderr: proc.stderr.toString() }
+      }
       for (const handler of opts.handlers ?? []) {
         const res = handler(cmd, args)
         if (res) return res

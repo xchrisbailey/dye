@@ -1,3 +1,4 @@
+import { apply, ApplyError } from "./apply.ts"
 import { CatalogError, findTheme, loadCatalog, type Theme } from "./catalog.ts"
 import { readCurrent, resolveDotfiles } from "./dotfiles.ts"
 import { checkSetup } from "./setup.ts"
@@ -76,12 +77,20 @@ export async function run(args: string[], io: Io): Promise<number> {
         io.err("usage: dye apply <theme>")
         return 2
       }
-      if (!findTheme(ctx.catalog, id)) {
+      const theme = findTheme(ctx.catalog, id)
+      if (!theme) {
         io.err(`unknown Theme "${id}" (see dye list)`)
         return 1
       }
-      io.err("apply is not implemented yet")
-      return 1
+      try {
+        await apply(theme, { dotfiles: ctx.dotfiles, catalog: ctx.catalog, system: io.system, log: io.out })
+      } catch (error) {
+        if (!(error instanceof ApplyError)) throw error
+        io.err(error.message)
+        return 1
+      }
+      io.out(`applied ${theme.name}`)
+      return 0
     }
     default:
       io.err(`unknown command "${command}"\n\n${USAGE}`)
