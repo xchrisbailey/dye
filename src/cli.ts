@@ -15,7 +15,8 @@ export type Io = {
   env: Record<string, string | undefined>
   out: (line: string) => void
   err: (line: string) => void
-  openPicker: (ctx: Context) => Promise<number>
+  /** Resolves with the picked Theme id, or undefined when dismissed. */
+  openPicker: (ctx: Context) => Promise<string | undefined>
   system: System
 }
 
@@ -49,8 +50,11 @@ export async function run(args: string[], io: Io): Promise<number> {
   }
 
   switch (command) {
-    case undefined:
-      return io.openPicker(ctx)
+    case undefined: {
+      const id = await io.openPicker(ctx)
+      const theme = id ? findTheme(ctx.catalog, id) : undefined
+      return theme ? applyAndReload(theme, ctx, io, false) : 0
+    }
     case "list":
       for (const theme of ctx.catalog) {
         const mark = theme.id === ctx.current ? "*" : " "
@@ -84,29 +88,33 @@ export async function run(args: string[], io: Io): Promise<number> {
         io.err(`unknown Theme "${id}" (see dye list)`)
         return 1
       }
-      try {
-        const result = await apply(theme, {
-          dotfiles: ctx.dotfiles,
-          catalog: ctx.catalog,
-          system: io.system,
-          log: io.out,
-          confirm: async (installs) => {
-            io.out(`${theme.name} needs these Ports Installed:`)
-            for (const install of installs) io.out(`  ${install.description}`)
-            return yes || io.system.confirm("Install them and Apply?")
-          },
-        })
-        await reload(theme, { dotfiles: ctx.dotfiles, system: io.system, log: io.out, rexImport: result.rexImport })
-      } catch (error) {
-        if (!(error instanceof ApplyError)) throw error
-        io.err(error.message)
-        return 1
-      }
-      io.out(`applied ${theme.name}`)
-      return 0
+      return applyAndReload(theme, ctx, io, yes)
     }
     default:
       io.err(`unknown command "${command}"\n\n${USAGE}`)
       return 2
   }
+}
+
+async function applyAndReload(theme: Theme, ctx: Context, io: Io, yes: boolean): Promise<number> {
+  try {
+    const result = await apply(theme, {
+      dotfiles: ctx.dotfiles,
+      catalog: ctx.catalog,
+      system: io.system,
+      log: io.out,
+      confirm: async (installs) => {
+        io.out(`${theme.name} needs these Ports Installed:`)
+        for (const install of installs) io.out(`  ${install.description}`)
+        return yes || io.system.confirm("Install them and Apply?")
+      },
+    })
+    await reload(theme, { dotfiles: ctx.dotfiles, system: io.system, log: io.out, rexImport: result.rexImport })
+  } catch (error) {
+    if (!(error instanceof ApplyError)) throw error
+    io.err(error.message)
+    return 1
+  }
+  io.out(`applied ${theme.name}`)
+  return 0
 }
