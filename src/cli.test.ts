@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { homedir } from "node:os"
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
 import { run, type Context } from "./cli.ts"
 
@@ -40,6 +41,24 @@ describe("dye cli", () => {
     const unknown = harness()
     expect(await run(["apply", "nope"], unknown.io)).toBe(1)
     expect(unknown.err.join("\n")).toContain('unknown Theme "nope"')
+  })
+
+  test("current and list read the current Theme from the dotfiles", async () => {
+    const dotfiles = await mkdtemp(join(tmpdir(), "dye-"))
+    const none = harness({ DYE_DOTFILES: dotfiles })
+    expect(await run(["current"], none.io)).toBe(1)
+    expect(none.err).toEqual(["no current Theme recorded"])
+
+    await mkdir(join(dotfiles, "home/.config/dye"), { recursive: true })
+    await writeFile(join(dotfiles, "home/.config/dye/theme"), "catppuccin-mocha\n")
+    const some = harness({ DYE_DOTFILES: dotfiles })
+    expect(await run(["current"], some.io)).toBe(0)
+    expect(some.out).toEqual(["catppuccin-mocha\tCatppuccin Mocha"])
+
+    const list = harness({ DYE_DOTFILES: dotfiles })
+    await run(["list"], list.io)
+    expect(list.out.filter((line) => line.startsWith("*"))).toEqual([expect.stringContaining("catppuccin-mocha")])
+    await rm(dotfiles, { recursive: true })
   })
 
   test("an unknown command fails with usage", async () => {

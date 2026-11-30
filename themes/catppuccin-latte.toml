@@ -1,0 +1,51 @@
+name = "Catppuccin Latte"
+family = "Catppuccin"
+appearance = "light"
+
+[ghostty]
+builtin = "Catppuccin Latte"
+
+[rex]
+name = "catppuccin-latte"
+
+[nvim]
+plugin = "catppuccin/nvim"
+name = "catppuccin"
+colorscheme = "catppuccin-latte"
+
+[nvim.opts]
+# auto-detection scans every plugin (and loads vim.pack) on each start; the list below is explicit
+auto_integrations = false
+
+[nvim.opts.integrations]
+mason = true
+render_markdown = true
+blink_cmp = true
+fzf = true
+gitsigns = true
+mini = { enabled = true }
+noice = true
+snacks = { enabled = true }
+which_key = true
+
+[bat]
+builtin = "Catppuccin Latte"
+
+[fzf]
+colors = [
+  "bg+:#ccd0da", "bg:#eff1f5", "spinner:#dc8a78", "hl:#d20f39",
+  "fg:#4c4f69", "header:#d20f39", "info:#8839ef", "pointer:#dc8a78",
+  "marker:#7287fd", "fg+:#4c4f69", "prompt:#8839ef", "hl+:#d20f39",
+  "selected-bg:#bcc0cc", "border:#9ca0b0", "label:#4c4f69",
+]
+
+[vivid]
+builtin = "catppuccin-latte"
+
+[eza]
+url = "https://raw.githubusercontent.com/catppuccin/eza/70f805f6cc27fa5b91750b75afb4296a0ec7fec9/themes/latte/catppuccin-latte-blue.yml"
+sha256 = "ffe9d2cea4d20074e3ec1d9b93ae420c7f0b3fc3aba196d06009137b098d8256"
+
+[btop]
+url = "https://raw.githubusercontent.com/catppuccin/btop/f437574b600f1c6d932627050b15ff5153b58fa3/themes/catppuccin_latte.theme"
+sha256 = "90e963ead5ee083a1359dcb694d9784c1bfe41ec2e0d486d3b04f0d9bdb9173b"

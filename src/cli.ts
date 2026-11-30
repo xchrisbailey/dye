@@ -1,9 +1,10 @@
-import { loadCatalog, type Theme } from "./catalog.ts"
-import { resolveDotfiles } from "./dotfiles.ts"
+import { CatalogError, findTheme, loadCatalog, type Theme } from "./catalog.ts"
+import { readCurrent, resolveDotfiles } from "./dotfiles.ts"
 
 export type Context = {
   dotfiles: string
   catalog: Theme[]
+  current: string | undefined
 }
 
 export type Io = {
@@ -24,30 +25,48 @@ Environment:
 
 export async function run(args: string[], io: Io): Promise<number> {
   const [command, ...rest] = args
-  const ctx: Context = { dotfiles: resolveDotfiles(io.env), catalog: loadCatalog() }
+  if (command === "-h" || command === "--help" || command === "help") {
+    io.out(USAGE)
+    return 0
+  }
+
+  let ctx: Context
+  try {
+    const dotfiles = resolveDotfiles(io.env)
+    ctx = { dotfiles, catalog: loadCatalog(), current: await readCurrent(dotfiles) }
+  } catch (error) {
+    if (error instanceof CatalogError) {
+      io.err(error.message)
+      return 1
+    }
+    throw error
+  }
 
   switch (command) {
     case undefined:
       return io.openPicker(ctx)
-    case "-h":
-    case "--help":
-    case "help":
-      io.out(USAGE)
-      return 0
     case "list":
-      if (ctx.catalog.length === 0) io.err("no Themes in the catalog")
-      for (const theme of ctx.catalog) io.out(`${theme.id}\t${theme.name}`)
+      for (const theme of ctx.catalog) {
+        const mark = theme.id === ctx.current ? "*" : " "
+        io.out(`${mark} ${theme.id.padEnd(24)} ${theme.name} (${theme.appearance})`)
+      }
       return 0
-    case "current":
-      io.err("no current Theme recorded")
-      return 1
+    case "current": {
+      if (!ctx.current) {
+        io.err("no current Theme recorded")
+        return 1
+      }
+      const theme = findTheme(ctx.catalog, ctx.current)
+      io.out(theme ? `${theme.id}\t${theme.name}` : `${ctx.current}\t(not in the catalog)`)
+      return 0
+    }
     case "apply": {
       const [id, ...extra] = rest
       if (!id || extra.length > 0) {
         io.err("usage: dye apply <theme>")
         return 2
       }
-      if (!ctx.catalog.some((theme) => theme.id === id)) {
+      if (!findTheme(ctx.catalog, id)) {
         io.err(`unknown Theme "${id}" (see dye list)`)
         return 1
       }
