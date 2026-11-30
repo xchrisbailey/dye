@@ -114,7 +114,7 @@ function parseTheme(id: string, raw: unknown): Theme {
         repo,
         name: str(nvim.table.name),
         module: str(nvim.table.module),
-        colorscheme: required(nvim.table.colorscheme, () => nvim.fail(`needs "colorscheme"`)),
+        colorscheme: colorscheme(nvim.table.colorscheme, nvim.fail),
         opts,
       },
       bat: batPort,
@@ -124,6 +124,13 @@ function parseTheme(id: string, raw: unknown): Theme {
       btop: builtinOrFile("btop"),
     },
   }
+}
+
+// sent to running nvims inside a Vimscript string, so restricted to plain names
+function colorscheme(value: unknown, fail: (msg: string) => Error): string {
+  const name = str(value)
+  if (!name || !/^[\w.-]+$/.test(name)) throw fail(`"colorscheme" must be a plain name`)
+  return name
 }
 
 // Ports are written into the dotfiles and built by nix, so a fetched file must
