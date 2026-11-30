@@ -1,0 +1,21 @@
+{
+  "name": "dye",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun src/main.ts",
+    "build": "bun scripts/build.ts",
+    "install:local": "bun scripts/build.ts --outfile ~/.local/bin/dye",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "@opentui/core": "0.9.12",
+    "@opentui/solid": "0.9.12",
+    "solid-js": "1.9.12"
+  }
+}
