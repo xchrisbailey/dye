@@ -1,3 +1,5 @@
+import { createInterface } from "node:readline"
+
 /** Everything dye does outside the dotfiles repo goes through here, so tests can stub it. */
 export type ExecResult = { code: number; stdout: string; stderr: string }
 
@@ -49,9 +51,18 @@ export const realSystem: System = {
     return new Uint8Array(await res.arrayBuffer())
   },
 
+  // readline over process.stdin rather than Bun's console reader, which never
+  // sees input once the picker's renderer has owned stdin
   async confirm(question) {
-    process.stdout.write(`${question} [y/N] `)
-    for await (const line of console) return /^y(es)?$/i.test(line.trim())
-    return false
+    const rl = createInterface({ input: process.stdin, output: process.stdout })
+    try {
+      const answer = await new Promise<string>((resolve) => {
+        rl.once("close", () => resolve(""))
+        rl.question(`${question} [y/N] `, resolve)
+      })
+      return /^y(es)?$/i.test(answer.trim())
+    } finally {
+      rl.close()
+    }
   },
 }

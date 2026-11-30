@@ -15,7 +15,7 @@ function harness(env: Record<string, string | undefined> = {}) {
     err: (line: string) => err.push(line),
     openPicker: async (ctx: Context) => {
       opened.push(ctx)
-      return 0
+      return undefined
     },
     system: stubSystem().system,
   }
