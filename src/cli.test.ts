@@ -38,7 +38,7 @@ describe("dye cli", () => {
   test("apply rejects a missing or unknown Theme", async () => {
     const missing = harness()
     expect(await run(["apply"], missing.io)).toBe(2)
-    expect(missing.err.join("\n")).toContain("usage: dye apply <theme>")
+    expect(missing.err.join("\n")).toContain("usage: dye apply <theme> [-y]")
 
     const unknown = harness()
     expect(await run(["apply", "nope"], unknown.io)).toBe(1)

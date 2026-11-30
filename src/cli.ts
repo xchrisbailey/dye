@@ -22,7 +22,7 @@ const USAGE = `Usage:
   dye                  open the theme picker
   dye list             list Themes
   dye current          show the current Theme
-  dye apply <theme>    switch every Target to <theme>
+  dye apply <theme>    switch every Target to <theme> (-y skips the Install prompt)
   dye check            check every Target is set up for dye
 
 Environment:
@@ -72,9 +72,10 @@ export async function run(args: string[], io: Io): Promise<number> {
       return problems.length === 0 ? 0 : 1
     }
     case "apply": {
-      const [id, ...extra] = rest
+      const yes = rest.some((a) => a === "-y" || a === "--yes")
+      const [id, ...extra] = rest.filter((a) => a !== "-y" && a !== "--yes")
       if (!id || extra.length > 0) {
-        io.err("usage: dye apply <theme>")
+        io.err("usage: dye apply <theme> [-y]")
         return 2
       }
       const theme = findTheme(ctx.catalog, id)
@@ -83,7 +84,17 @@ export async function run(args: string[], io: Io): Promise<number> {
         return 1
       }
       try {
-        await apply(theme, { dotfiles: ctx.dotfiles, catalog: ctx.catalog, system: io.system, log: io.out })
+        await apply(theme, {
+          dotfiles: ctx.dotfiles,
+          catalog: ctx.catalog,
+          system: io.system,
+          log: io.out,
+          confirm: async (installs) => {
+            io.out(`${theme.name} needs these Ports Installed:`)
+            for (const install of installs) io.out(`  ${install.description}`)
+            return yes || io.system.confirm("Install them and Apply?")
+          },
+        })
       } catch (error) {
         if (!(error instanceof ApplyError)) throw error
         io.err(error.message)

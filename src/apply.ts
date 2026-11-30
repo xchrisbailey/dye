@@ -1,9 +1,10 @@
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import type { Theme } from "./catalog.ts"
+import type { FilePort, TargetId, Theme } from "./catalog.ts"
 import { isMissing, PATHS } from "./dotfiles.ts"
 import { btopName, listedPlugins, nixString, portName, renderGhostty, renderLua, renderZsh } from "./render.ts"
+import { findRexTheme, ghosttyThemeFile, listRexThemes } from "./rex.ts"
 import { BAT_THEME, BTOP_THEME, checkSetup } from "./setup.ts"
 import { GHOSTTY_BIN, type System } from "./system.ts"
 
@@ -12,19 +13,34 @@ export type ApplyDeps = {
   catalog: Theme[]
   system: System
   log: (line: string) => void
+  /** Asked once, before anything is written, when Ports need Installing. */
+  confirm: (installs: Install[]) => Promise<boolean>
+}
+
+/** A Port the Apply adds because the Target doesn't have it yet. */
+export type Install = { target: TargetId; description: string }
+
+export type ApplyResult = {
+  /** false when the Theme was already Applied and nothing changed */
+  changed: boolean
+  /** Rex lacks this Theme and imports it after the rebuild */
+  rexImport: boolean
 }
 
 /** One file an Apply writes, relative to the dotfiles repo. */
 type Edit = { path: string; content: string | Uint8Array }
 
+type FileInstall = Install & { port: FilePort; path: string }
+
 export class ApplyError extends Error {}
 
 /**
- * Switches every Target to `theme`: writes the dye-owned files in the dotfiles,
- * stages them, and rebuilds. Any failure before the rebuild succeeds puts every
- * touched file back the way it was.
+ * Switches every Target to `theme`: Installs missing Ports, writes the dye-owned
+ * files in the dotfiles, stages them, and rebuilds. Any failure before the
+ * rebuild succeeds puts every touched file back the way it was, which also
+ * removes the Ports this Apply Installed.
  */
-export async function apply(theme: Theme, deps: ApplyDeps): Promise<void> {
+export async function apply(theme: Theme, deps: ApplyDeps): Promise<ApplyResult> {
   const { dotfiles, system, log } = deps
 
   const problems = await checkSetup(dotfiles, system)
@@ -32,7 +48,25 @@ export async function apply(theme: Theme, deps: ApplyDeps): Promise<void> {
     throw new ApplyError(`not set up for dye (run dye check):\n${problems.map((p) => `  ${p.target}: ${p.message}`).join("\n")}`)
   }
 
-  const edits = await planEdits(theme, deps)
+  const fileInstalls = await missingFiles(theme, dotfiles)
+  const listed = listedPlugins(await readFile(join(dotfiles, PATHS.nvimDye), "utf8"))
+  const rexImport = !findRexTheme(await listRexThemes(system), theme)
+  const installs: Install[] = [
+    ...fileInstalls,
+    ...(listed.includes(theme.ports.nvim.repo)
+      ? []
+      : [{ target: "nvim" as const, description: `nvim plugin ${theme.ports.nvim.repo} (lazy.nvim clones it on next start)` }]),
+    ...(rexImport ? [{ target: "rex" as const, description: `Rex theme imported from ${ghosttyThemeFile(theme, dotfiles)}` }] : []),
+  ]
+  if (installs.length > 0 && !(await deps.confirm(installs))) throw new ApplyError("cancelled; nothing was changed")
+
+  const fetched: Edit[] = []
+  for (const install of fileInstalls) {
+    fetched.push({ path: install.path, content: await download(install.port, system) })
+    log(`fetched ${install.port.url}`)
+  }
+
+  const edits = [...fetched, ...(await renderEdits(theme, deps, listed, fetched))]
   const changed: Edit[] = []
   const before = new Map<string, Uint8Array | undefined>()
   for (const edit of edits) {
@@ -43,7 +77,7 @@ export async function apply(theme: Theme, deps: ApplyDeps): Promise<void> {
   }
   if (changed.length === 0) {
     log(`already on ${theme.name}`)
-    return
+    return { changed: false, rexImport }
   }
 
   const rollback = async () => {
@@ -76,29 +110,49 @@ export async function apply(theme: Theme, deps: ApplyDeps): Promise<void> {
     log("restored the dotfiles to how they were before this Apply")
     throw error
   }
+  return { changed: true, rexImport }
 }
 
-async function planEdits(theme: Theme, { dotfiles, catalog }: ApplyDeps): Promise<Edit[]> {
-  const read = (rel: string) => readFile(join(dotfiles, rel), "utf8")
+async function missingFiles(theme: Theme, dotfiles: string): Promise<FileInstall[]> {
   const { ports } = theme
-
-  for (const [target, port, dir] of [
+  const candidates = [
     ["ghostty", ports.ghostty, PATHS.ghosttyThemes],
     ["bat", ports.bat, PATHS.batThemes],
     ["eza", ports.eza, PATHS.ezaThemes],
     ["btop", ports.btop, PATHS.btopThemes],
-  ] as const) {
-    if (port.kind === "file" && !(await readBytes(join(dotfiles, dir, port.fileName)))) {
-      throw new ApplyError(`${theme.name} needs its ${target} Port Installed (${port.fileName})`)
-    }
+  ] as const
+  const missing: FileInstall[] = []
+  for (const [target, port, dir] of candidates) {
+    if (port.kind !== "file") continue
+    const path = `${dir}/${port.fileName}`
+    if (await readBytes(join(dotfiles, path))) continue
+    missing.push({ target, port, path, description: `${target} theme ${path}` })
   }
+  return missing
+}
 
-  const eza = ports.eza
-  const ezaTheme = await readFile(join(dotfiles, PATHS.ezaThemes, eza.fileName))
+// The hash pins the exact bytes nix will build, so a changed or tampered upstream file is refused.
+async function download(port: FilePort, system: System): Promise<Uint8Array> {
+  let body: Uint8Array
+  try {
+    body = await system.fetch(port.url)
+  } catch (error) {
+    throw new ApplyError(`could not fetch ${port.url}: ${error instanceof Error ? error.message : error}`)
+  }
+  const actual = new Bun.CryptoHasher("sha256").update(body).digest("hex")
+  if (actual !== port.sha256) throw new ApplyError(`${port.url} has sha256 ${actual}, expected ${port.sha256}`)
+  return body
+}
+
+async function renderEdits(theme: Theme, { dotfiles, catalog }: ApplyDeps, listed: string[], fetched: Edit[]): Promise<Edit[]> {
+  const read = (rel: string) => readFile(join(dotfiles, rel), "utf8")
+  const { ports } = theme
+  const ezaPath = `${PATHS.ezaThemes}/${ports.eza.fileName}`
+  const ezaTheme = fetched.find((e) => e.path === ezaPath)?.content ?? (await readFile(join(dotfiles, ezaPath)))
 
   return [
     { path: PATHS.ghosttyDye, content: renderGhostty(theme) },
-    { path: PATHS.nvimDye, content: renderLua(theme, catalog, listedPlugins(await read(PATHS.nvimDye))) },
+    { path: PATHS.nvimDye, content: renderLua(theme, catalog, listed) },
     { path: PATHS.dyeZsh, content: renderZsh(theme) },
     { path: PATHS.ezaTheme, content: ezaTheme },
     { path: PATHS.batNix, content: (await read(PATHS.batNix)).replace(BAT_THEME, (_, lead) => `${lead}${nixString(portName(ports.bat))};`) },
