@@ -1,5 +1,7 @@
 import { CatalogError, findTheme, loadCatalog, type Theme } from "./catalog.ts"
 import { readCurrent, resolveDotfiles } from "./dotfiles.ts"
+import { checkSetup } from "./setup.ts"
+import type { System } from "./system.ts"
 
 export type Context = {
   dotfiles: string
@@ -12,6 +14,7 @@ export type Io = {
   out: (line: string) => void
   err: (line: string) => void
   openPicker: (ctx: Context) => Promise<number>
+  system: System
 }
 
 const USAGE = `Usage:
@@ -19,6 +22,7 @@ const USAGE = `Usage:
   dye list             list Themes
   dye current          show the current Theme
   dye apply <theme>    switch every Target to <theme>
+  dye check            check every Target is set up for dye
 
 Environment:
   DYE_DOTFILES         dotfiles repo (default ~/dotfiles)`
@@ -59,6 +63,12 @@ export async function run(args: string[], io: Io): Promise<number> {
       const theme = findTheme(ctx.catalog, ctx.current)
       io.out(theme ? `${theme.id}\t${theme.name}` : `${ctx.current}\t(not in the catalog)`)
       return 0
+    }
+    case "check": {
+      const problems = await checkSetup(ctx.dotfiles, io.system)
+      for (const p of problems) io.err(`${p.target}: ${p.message}`)
+      if (problems.length === 0) io.out("every Target is set up")
+      return problems.length === 0 ? 0 : 1
     }
     case "apply": {
       const [id, ...extra] = rest

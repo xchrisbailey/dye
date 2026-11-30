@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
 import { run, type Context } from "./cli.ts"
+import { stubSystem } from "../test/fixture.ts"
 
 function harness(env: Record<string, string | undefined> = {}) {
   const out: string[] = []
@@ -16,6 +17,7 @@ function harness(env: Record<string, string | undefined> = {}) {
       opened.push(ctx)
       return 0
     },
+    system: stubSystem().system,
   }
   return { io, out, err, opened }
 }
