@@ -1,0 +1,51 @@
+name = "Catppuccin Mocha"
+family = "Catppuccin"
+appearance = "dark"
+
+[ghostty]
+builtin = "Catppuccin Mocha"
+
+[rex]
+name = "catppuccin-mocha"
+
+[nvim]
+plugin = "catppuccin/nvim"
+name = "catppuccin"
+colorscheme = "catppuccin-mocha"
+
+[nvim.opts]
+# auto-detection scans every plugin (and loads vim.pack) on each start; the list below is explicit
+auto_integrations = false
+
+[nvim.opts.integrations]
+mason = true
+render_markdown = true
+blink_cmp = true
+fzf = true
+gitsigns = true
+mini = { enabled = true }
+noice = true
+snacks = { enabled = true }
+which_key = true
+
+[bat]
+builtin = "Catppuccin Mocha"
+
+[fzf]
+colors = [
+  "bg+:#313244", "bg:#1e1e2e", "spinner:#f5e0dc", "hl:#f38ba8",
+  "fg:#cdd6f4", "header:#f38ba8", "info:#cba6f7", "pointer:#f5e0dc",
+  "marker:#b4befe", "fg+:#cdd6f4", "prompt:#cba6f7", "hl+:#f38ba8",
+  "selected-bg:#45475a", "border:#6c7086", "label:#cdd6f4",
+]
+
+[vivid]
+builtin = "catppuccin-mocha"
+
+[eza]
+url = "https://raw.githubusercontent.com/catppuccin/eza/70f805f6cc27fa5b91750b75afb4296a0ec7fec9/themes/mocha/catppuccin-mocha-blue.yml"
+sha256 = "f3d5f8320c19d1c3986b2fc882a026b2b3b0132720f77b1eb95cabee88d1e120"
+
+[btop]
+url = "https://raw.githubusercontent.com/catppuccin/btop/f437574b600f1c6d932627050b15ff5153b58fa3/themes/catppuccin_mocha.theme"
+sha256 = "4c7469ab9bda282c1ff606aca37c9c0b84cd0cb66d041e4e7e1fed39791f4644"
