@@ -63,6 +63,17 @@ describe("dye cli", () => {
     await rm(dotfiles, { recursive: true })
   })
 
+  test("completions: zsh script and Theme ids for it", async () => {
+    const script = harness()
+    expect(await run(["completions", "zsh"], script.io)).toBe(0)
+    expect(script.out.join("\n")).toContain("compdef _dye dye")
+    expect(await run(["completions", "fish"], harness().io)).toBe(2)
+
+    const ids = harness()
+    await run(["list", "--complete"], ids.io)
+    expect(ids.out).toContain("rose-pine-dawn:Rosé Pine Dawn (light)")
+  })
+
   test("an unknown command fails with usage", async () => {
     const h = harness()
     expect(await run(["frobnicate"], h.io)).toBe(2)

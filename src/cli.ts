@@ -1,4 +1,5 @@
 import { apply, ApplyError } from "./apply.ts"
+import { themeCompletions, ZSH_COMPLETION } from "./completions.ts"
 import { CatalogError, findTheme, loadCatalog, type Theme } from "./catalog.ts"
 import { readCurrent, resolveDotfiles } from "./dotfiles.ts"
 import { reload } from "./reload.ts"
@@ -26,6 +27,7 @@ const USAGE = `Usage:
   dye current          show the current Theme
   dye apply <theme>    switch every Target to <theme> (-y skips the Install prompt)
   dye check            check every Target is set up for dye
+  dye completions zsh  print the zsh completion script
 
 Environment:
   DYE_DOTFILES         dotfiles repo (default ~/dotfiles)`
@@ -56,6 +58,10 @@ export async function run(args: string[], io: Io): Promise<number> {
       return theme ? applyAndReload(theme, ctx, io, false) : 0
     }
     case "list":
+      if (rest.includes("--complete")) {
+        for (const line of themeCompletions(ctx.catalog, ctx.current)) io.out(line)
+        return 0
+      }
       for (const theme of ctx.catalog) {
         const mark = theme.id === ctx.current ? "*" : " "
         io.out(`${mark} ${theme.id.padEnd(24)} ${theme.name} (${theme.appearance})`)
@@ -70,6 +76,13 @@ export async function run(args: string[], io: Io): Promise<number> {
       io.out(theme ? `${theme.id}\t${theme.name}` : `${ctx.current}\t(not in the catalog)`)
       return 0
     }
+    case "completions":
+      if (rest[0] !== "zsh") {
+        io.err("usage: dye completions zsh")
+        return 2
+      }
+      io.out(ZSH_COMPLETION.trimEnd())
+      return 0
     case "check": {
       const problems = await checkSetup(ctx.dotfiles, io.system)
       for (const p of problems) io.err(`${p.target}: ${p.message}`)
