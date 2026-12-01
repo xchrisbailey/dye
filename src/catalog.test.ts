@@ -32,6 +32,11 @@ describe("Theme catalog", () => {
     expect(() => loadCatalog({ unhashed: { ...without(mocha, "eza"), eza: unhashed } })).toThrow(/\[eza\] "sha256"/)
   })
 
+  test("a bat file Port's name must be the file name bat lists it under", () => {
+    const bat = { url: "https://example.com/" + "a".repeat(40) + "/Kanagawa.tmTheme", sha256: "0".repeat(64), name: "Kanagawa.tmTheme" }
+    expect(() => loadCatalog({ x: { ...without(mocha, "bat"), bat } })).toThrow(/\[bat\] "name" must be "Kanagawa"/)
+  })
+
   test("a bat file Port must name the theme inside the file", () => {
     const bat = { url: "https://example.com/" + "a".repeat(40) + "/x.tmTheme", sha256: "0".repeat(64) }
     expect(() => loadCatalog({ nameless: { ...without(mocha, "bat"), bat } })).toThrow(/\[bat\] needs "name"/)
