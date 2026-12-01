@@ -31,6 +31,8 @@ export function renderZsh(theme: Theme): string {
     `export FZF_DEFAULT_OPTS="\\`,
     ...opts.map((opt, i) => `    ${opt}${i === opts.length - 1 ? `"` : " \\"}`),
     ...renderVivid(theme),
+    // delta reads BAT_THEME (and bat's theme cache), so diffs follow the bat Port
+    `export BAT_THEME="${batName(theme)}"`,
     "",
   ].join("\n")
 }

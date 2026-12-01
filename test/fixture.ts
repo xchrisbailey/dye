@@ -15,6 +15,9 @@ export const FIXTURE_FILES: Record<string, string> = {
     '{ ... }:\n{\n  programs.fzf.enable = true;\n\n  programs.bat = {\n    enable = true;\n\n    config = {\n      theme = "Dracula";\n      style = "numbers";\n    };\n  };\n}\n',
   "home/.config/btop/btop.conf": '#* Name of a btop theme\ncolor_theme = "tokyo-storm"\n\ntheme_background = True\n',
   "home/Library/Application Support/eza/theme.yml": 'colourful: true\nfilekinds:\n  normal: {foreground: "#c0caf5"}\n',
+  "home/.config/gh-dash/config.yml":
+    'keybindings: {}\ntheme:\n  colors:\n    text:\n      primary: "#cdd6f4"\n    border:\n      primary: "#f5c2e7"\n  ui:\n    sectionsShowCount: true\npager:\n  diff: "delta"\n',
+  "home/.config/bottom/bottom.toml": '[flags]\nrate = "1s"\n\n# theming\n\n[colors]\ntable_header_color = "#f5e0dc"\ncpu_core_colors = [\n  "#f38ba8",\n]\n\n[[row]]\nratio = 30\n',
 }
 
 export async function makeDotfiles(files: Record<string, string> = FIXTURE_FILES): Promise<string> {

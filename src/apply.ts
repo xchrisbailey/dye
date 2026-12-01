@@ -5,7 +5,10 @@ import type { FilePort, TargetId, Theme } from "./catalog.ts"
 import { isMissing, PATHS } from "./dotfiles.ts"
 import { batName, btopName, listedPlugins, nixString, renderGhostty, renderLua, renderZsh } from "./render.ts"
 import { findRexTheme, ghosttyThemeFile, listRexThemes } from "./rex.ts"
-import { BAT_THEME, BTOP_THEME, checkSetup } from "./setup.ts"
+import { BAT_THEME, BTOP_THEME, checkSetup, MARKER } from "./setup.ts"
+import { bottomColors, ghDashColors } from "./derived.ts"
+import { replaceTomlTables, setYamlPath } from "./edit.ts"
+import { deriveColors, loadPalette, parseGhosttyTheme, type Palette } from "./palette.ts"
 import { GHOSTTY_BIN, type System } from "./system.ts"
 
 export type ApplyDeps = {
@@ -152,6 +155,8 @@ async function renderEdits(theme: Theme, { dotfiles, catalog }: ApplyDeps, liste
   const { ports } = theme
   const ezaPath = `${PATHS.ezaThemes}/${ports.eza.fileName}`
   const ezaTheme = fetched.find((e) => e.path === ezaPath)?.content ?? (await readFile(join(dotfiles, ezaPath)))
+  const colors = deriveColors(await palette(theme, dotfiles, fetched), theme.appearance)
+  const derivedHeader = `# ${MARKER}: Theme ${theme.id}, derived from its ghostty colours.`
 
   return [
     { path: PATHS.ghosttyDye, content: renderGhostty(theme) },
@@ -160,8 +165,22 @@ async function renderEdits(theme: Theme, { dotfiles, catalog }: ApplyDeps, liste
     { path: PATHS.ezaTheme, content: ezaTheme },
     { path: PATHS.batNix, content: (await read(PATHS.batNix)).replace(BAT_THEME, (_, lead) => `${lead}${nixString(batName(theme))};`) },
     { path: PATHS.btopConf, content: (await read(PATHS.btopConf)).replace(BTOP_THEME, (_, lead) => `${lead}"${btopName(theme)}"`) },
+    { path: PATHS.ghDash, content: setYamlPath(await read(PATHS.ghDash), ["theme", "colors"], ghDashColors(colors)) },
+    { path: PATHS.bottom, content: replaceTomlTables(await read(PATHS.bottom), "colors", bottomColors(derivedHeader, colors)) },
     { path: PATHS.current, content: `${theme.id}\n` },
   ]
+}
+
+// A ghostty file Port being Installed by this Apply isn't in the dotfiles yet,
+// so its Palette comes from the fetched file.
+async function palette(theme: Theme, dotfiles: string, fetched: Edit[]): Promise<Palette> {
+  const port = theme.ports.ghostty
+  const pending = port.kind === "file" ? fetched.find((e) => e.path === `${PATHS.ghosttyThemes}/${port.fileName}`) : undefined
+  const found = pending
+    ? parseGhosttyTheme(typeof pending.content === "string" ? pending.content : new TextDecoder().decode(pending.content))
+    : await loadPalette(theme, dotfiles)
+  if (!found) throw new ApplyError(`${theme.name}'s ghostty Port has no readable Palette`)
+  return found
 }
 
 /**
