@@ -10,6 +10,13 @@ dye list                 # list Themes (* marks the current one)
 dye current              # show the current Theme
 dye apply <theme> [-y]   # switch every Target to <theme>; -y skips the Install prompt
 dye check                # check every Target is set up for dye
+dye completions zsh      # print the zsh completion script
+```
+
+For tab completion, source the script from `.zshrc` after `compinit`:
+
+```zsh
+_zcache dye-completions.zsh dye completions zsh && source $REPLY
 ```
 
 An Apply:
