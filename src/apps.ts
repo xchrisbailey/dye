@@ -3,6 +3,7 @@ import { tmpdir } from "node:os"
 import { dirname, join, relative } from "node:path"
 import type { TargetId, Theme } from "./catalog.ts"
 import { atuinTheme, claudeTheme, herdrTheme, ompTheme } from "./derived.ts"
+import { replaceTomlTables, setTomlKey, setYamlBlock } from "./edit.ts"
 import { isMissing, PATHS } from "./dotfiles.ts"
 import { MARKER } from "./setup.ts"
 import { deriveColors, loadPalette, type Colors } from "./palette.ts"
@@ -222,60 +223,6 @@ function parseJson(text: string | undefined, path: string): Record<string, unkno
   const parsed: unknown = JSON.parse(text)
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error(`${path} is not a JSON object`)
   return Object.fromEntries(Object.entries(parsed))
-}
-
-/** Sets `key = value` in `[table]`, adding the key or the table when missing. Other lines are untouched. */
-export function setTomlKey(toml: string, table: string, key: string, value: string): string {
-  const lines = toml.split("\n")
-  const header = lines.findIndex((l) => l.trim() === `[${table}]`)
-  if (header < 0) {
-    const body = toml.replace(/\n*$/, "")
-    return `${body}${body ? "\n\n" : ""}[${table}]\n${key} = ${value}\n`
-  }
-  let end = lines.findIndex((l, i) => i > header && /^\s*\[/.test(l))
-  if (end < 0) end = lines.length
-  const keyLine = lines.findIndex((l, i) => i > header && i < end && new RegExp(`^\\s*${key}\\s*=`).test(l))
-  if (keyLine >= 0) lines[keyLine] = `${key} = ${value}`
-  else lines.splice(header + 1, 0, `${key} = ${value}`)
-  return lines.join("\n")
-}
-
-/**
- * Replaces `[table]` and its `[table.*]` subtables (with comments directly
- * above them) by `block`; appends the block when the table is missing.
- */
-export function replaceTomlTables(toml: string, table: string, block: string): string {
-  const lines = toml.split("\n")
-  const isOurs = (l: string) => l.trim() === `[${table}]` || l.trim().startsWith(`[${table}.`)
-  const start = lines.findIndex(isOurs)
-  if (start < 0) {
-    const body = toml.replace(/\n*$/, "")
-    return `${body}${body ? "\n\n" : ""}${block}\n`
-  }
-  let from = start
-  while (from > 0 && /^\s*#/.test(lines[from - 1] ?? "")) from--
-  let to = start + 1
-  for (; to < lines.length; to++) {
-    const l = lines[to] ?? ""
-    if (/^\s*\[/.test(l) && !isOurs(l)) break
-  }
-  // keep the comments and blank lines that introduce the next table
-  while (to > start + 1 && /^\s*(#.*)?$/.test(lines[to - 1] ?? "")) to--
-  return [...lines.slice(0, from), block, ...lines.slice(to)].join("\n")
-}
-
-/** Replaces a top-level YAML mapping `key:` and its indented lines; appends it when missing. */
-export function setYamlBlock(yaml: string, key: string, entries: string[]): string {
-  const lines = yaml.split("\n")
-  const start = lines.findIndex((l) => new RegExp(`^${key}:`).test(l))
-  const block = [`${key}:`, ...entries.map((e) => `  ${e}`)]
-  if (start < 0) {
-    const body = yaml.replace(/\n*$/, "")
-    return `${body}${body ? "\n" : ""}${block.join("\n")}\n`
-  }
-  let end = start + 1
-  while (end < lines.length && /^\s+\S/.test(lines[end] ?? "")) end++
-  return [...lines.slice(0, start), ...block, ...lines.slice(end)].join("\n")
 }
 
 async function readOptional(path: string): Promise<string | undefined> {

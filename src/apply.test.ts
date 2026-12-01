@@ -77,11 +77,21 @@ describe("Apply", () => {
     expect(await t.read(PATHS.btopConf)).toContain('color_theme = "catppuccin_latte"')
     expect(await t.read(PATHS.ezaTheme)).toBe("colourful: true # latte\n")
     expect(await t.read(PATHS.current)).toBe("catppuccin-latte\n")
+    expect(await t.read(PATHS.dyeZsh)).toContain('export BAT_THEME="Catppuccin Latte"')
+
+    // derived from the Latte Palette, with the settings around the colours kept
+    const ghDash = await t.read(PATHS.ghDash)
+    expect(ghDash).toStartWith('keybindings: {}\ntheme:\n  colors:\n    text:\n      primary: "#4c4f69"\n')
+    expect(ghDash).toEndWith('  ui:\n    sectionsShowCount: true\npager:\n  diff: "delta"\n')
+    const bottom = await t.read(PATHS.bottom)
+    expect(bottom).toStartWith('[flags]\nrate = "1s"\n\n# theming\n\n# Managed by dye: Theme catppuccin-latte')
+    expect(bottom).toContain('text_color = "#4c4f69"')
+    expect(bottom).toEndWith('"\n\n[[row]]\nratio = 30\n')
 
     // everything written is staged (flakes ignore untracked files) and nothing is committed
     expect(git(t.dotfiles, "diff", "--name-only").trim()).toBe("")
     expect(git(t.dotfiles, "diff", "--cached", "--name-only").trim().split("\n").sort()).toEqual(
-      [PATHS.ghosttyDye, PATHS.dyeZsh, PATHS.nvimDye, PATHS.batNix, PATHS.btopConf, PATHS.ezaTheme, PATHS.current].sort(),
+      [PATHS.ghosttyDye, PATHS.dyeZsh, PATHS.nvimDye, PATHS.batNix, PATHS.btopConf, PATHS.ezaTheme, PATHS.ghDash, PATHS.bottom, PATHS.current].sort(),
     )
     expect(git(t.dotfiles, "rev-list", "--count", "HEAD").trim()).toBe("1")
 

@@ -1,6 +1,6 @@
 import { BUNDLED_FILES, THEME_SOURCES } from "../themes/index.ts"
 
-export const TARGETS = ["ghostty", "rex", "nvim", "bat", "fzf", "vivid", "eza", "btop", "opencode", "claude", "codex", "omp", "herdr", "atuin"] as const
+export const TARGETS = ["ghostty", "rex", "nvim", "bat", "fzf", "vivid", "eza", "btop", "opencode", "claude", "codex", "omp", "herdr", "atuin", "gh-dash", "bottom", "delta"] as const
 export type TargetId = (typeof TARGETS)[number]
 
 export type Appearance = "light" | "dark"
@@ -45,6 +45,10 @@ export type Ports = {
   omp: BuiltinPort | DerivedPort
   herdr: DerivedPort
   atuin: DerivedPort
+  "gh-dash": DerivedPort
+  bottom: DerivedPort
+  /** follows the bat Port through BAT_THEME */
+  delta: DerivedPort
 }
 
 export type Theme = {
@@ -114,10 +118,16 @@ function parseTheme(id: string, raw: unknown, bundled: Record<string, string>): 
   }
 
   const bat = port("bat")
+  const batName = (value: unknown) => {
+    const name = required(value, () => bat.fail(`needs a theme name`))
+    // exported as BAT_THEME inside a shell string
+    if (!/^[\w .+-]+$/.test(name)) throw bat.fail(`theme name "${name}" may only use letters, digits, spaces and . + - _`)
+    return name
+  }
   const batPort: Ports["bat"] =
     bat.table.builtin !== undefined
-      ? { kind: "builtin", name: required(bat.table.builtin, () => bat.fail(`"builtin" must be a name`)) }
-      : batFile(parseFile(bat.table, bundled, bat.fail), required(bat.table.name, () => bat.fail(`needs "name", the theme name bat lists`)), bat.fail)
+      ? { kind: "builtin", name: batName(bat.table.builtin) }
+      : batFile(parseFile(bat.table, bundled, bat.fail), batName(required(bat.table.name, () => bat.fail(`needs "name", the theme name bat lists`))), bat.fail)
 
   const nvim = port("nvim")
   const repo = str(nvim.table.plugin)
@@ -170,6 +180,9 @@ function parseTheme(id: string, raw: unknown, bundled: Record<string, string>): 
       omp: optionalBuiltin("omp") ?? { kind: "derived" },
       herdr: { kind: "derived" },
       atuin: { kind: "derived" },
+      "gh-dash": { kind: "derived" },
+      bottom: { kind: "derived" },
+      delta: { kind: "derived" },
     },
   }
 }

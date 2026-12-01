@@ -59,6 +59,11 @@ export async function checkSetup(dotfiles: string, system: System): Promise<Prob
   const btopMatches = btop?.match(BTOP_THEME)?.length ?? 0
   if (btopMatches !== 1) problems.push({ target: "btop", message: `${PATHS.btopConf} needs exactly one color_theme line (found ${btopMatches})` })
 
+  const ghDash = await read(PATHS.ghDash)
+  if (!ghDash || !/^theme:\s*$/m.test(ghDash)) problems.push({ target: "gh-dash", message: `${PATHS.ghDash} needs a top-level theme: block` })
+  const bottom = await read(PATHS.bottom)
+  if (!bottom || !/^\[colors\]\s*$/m.test(bottom)) problems.push({ target: "bottom", message: `${PATHS.bottom} needs a [colors] table` })
+
   const rex = await findRexApp(system)
   if ("error" in rex) {
     problems.push({ target: "rex", message: rex.error })

@@ -17,6 +17,8 @@ export const PATHS = {
   btopConf: "home/.config/btop/btop.conf",
   btopThemes: "home/.config/btop/themes",
   vividThemes: "home/.config/vivid/themes",
+  ghDash: "home/.config/gh-dash/config.yml",
+  bottom: "home/.config/bottom/bottom.toml",
 } as const
 
 export function resolveDotfiles(env: Record<string, string | undefined>): string {

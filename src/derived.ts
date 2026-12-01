@@ -117,3 +117,53 @@ export function atuinTheme(name: string, c: Colors): string {
     "",
   ].join("\n")
 }
+
+// gh-dash's theme.colors, mapped as in the Catppuccin Mocha config it replaces
+export function ghDashColors(c: Colors): string[] {
+  return [
+    "text:",
+    `  primary: "${c.text}"`,
+    `  secondary: "${c.pink}"`,
+    `  inverted: "${c.crust}"`,
+    `  faint: "${c.subtext1}"`,
+    `  warning: "${c.yellow}"`,
+    `  success: "${c.green}"`,
+    `  error: "${c.red}"`,
+    "background:",
+    `  selected: "${c.surface0}"`,
+    "border:",
+    `  primary: "${c.pink}"`,
+    `  secondary: "${c.surface1}"`,
+    `  faint: "${c.surface0}"`,
+  ]
+}
+
+// bottom's [colors], mapped as in the Catppuccin Mocha config it replaces
+export function bottomColors(header: string, c: Colors): string {
+  const list = (names: Name[]) => `[\n${names.map((n) => `  "${c[n]}",`).join("\n")}\n]`
+  return [
+    header,
+    "[colors]",
+    `table_header_color = "${c.rosewater}"`,
+    `all_cpu_color = "${c.rosewater}"`,
+    `avg_cpu_color = "${c.maroon}"`,
+    `cpu_core_colors = ${list(["red", "peach", "yellow", "green", "sapphire", "mauve"])}`,
+    `ram_color = "${c.green}"`,
+    `swap_color = "${c.peach}"`,
+    `rx_color = "${c.green}"`,
+    `tx_color = "${c.red}"`,
+    `widget_title_color = "${c.flamingo}"`,
+    `border_color = "${c.surface2}"`,
+    `highlighted_border_color = "${c.pink}"`,
+    `text_color = "${c.text}"`,
+    `graph_color = "${c.subtext0}"`,
+    `cursor_color = "${c.pink}"`,
+    `selected_text_color = "${c.crust}"`,
+    `selected_bg_color = "${c.mauve}"`,
+    `high_battery_color = "${c.green}"`,
+    `medium_battery_color = "${c.yellow}"`,
+    `low_battery_color = "${c.red}"`,
+    `gpu_core_colors = ${list(["sapphire", "mauve", "red", "peach", "yellow", "green"])}`,
+    `arc_color = "${c.sky}"`,
+  ].join("\n")
+}
