@@ -1,6 +1,6 @@
 import { BUNDLED_FILES, THEME_SOURCES } from "../themes/index.ts"
 
-export const TARGETS = ["ghostty", "rex", "nvim", "bat", "fzf", "vivid", "eza", "btop"] as const
+export const TARGETS = ["ghostty", "rex", "nvim", "bat", "fzf", "vivid", "eza", "btop", "opencode", "claude", "codex", "omp", "herdr", "atuin"] as const
 export type TargetId = (typeof TARGETS)[number]
 
 export type Appearance = "light" | "dark"
@@ -24,6 +24,8 @@ export type NvimPort = {
   opts?: Record<string, unknown>
 }
 export type FzfPort = { kind: "fzf"; colors: string[] }
+/** Generated from the Theme's Palette when the Target is written. */
+export type DerivedPort = { kind: "derived" }
 export type RexPort = { kind: "rex"; name: string }
 
 export type Ports = {
@@ -35,6 +37,14 @@ export type Ports = {
   vivid: BuiltinPort | FilePort
   eza: FilePort
   btop: BuiltinPort | FilePort
+  opencode: BuiltinPort
+  claude: DerivedPort
+  /** defaults to the bat file Port: Codex reads the same .tmTheme files */
+  codex: BuiltinPort | FilePort
+  /** defaults to Derived */
+  omp: BuiltinPort | DerivedPort
+  herdr: DerivedPort
+  atuin: DerivedPort
 }
 
 export type Theme = {
@@ -123,6 +133,15 @@ function parseTheme(id: string, raw: unknown, bundled: Record<string, string>): 
   }
 
   const rex = port("rex")
+  const optionalBuiltin = (target: TargetId): BuiltinPort | undefined => {
+    if (t[target] === undefined) return undefined
+    const { table, fail } = port(target)
+    return { kind: "builtin", name: required(table.builtin, () => fail(`needs "builtin"`)) }
+  }
+  const codex =
+    optionalBuiltin("codex") ??
+    (batPort.kind === "file" ? { kind: "file" as const, fileName: batPort.fileName, source: batPort.source } : undefined)
+  if (!codex) throw fail(`[codex] needs "builtin" when bat uses a builtin theme`)
   const eza = port("eza")
   return {
     id,
@@ -145,6 +164,12 @@ function parseTheme(id: string, raw: unknown, bundled: Record<string, string>): 
       vivid: builtinOrFile("vivid"),
       eza: parseFile(eza.table, bundled, eza.fail),
       btop: builtinOrFile("btop"),
+      opencode: { kind: "builtin", name: required(port("opencode").table.builtin, () => fail(`[opencode] needs "builtin"`)) },
+      claude: { kind: "derived" },
+      codex,
+      omp: optionalBuiltin("omp") ?? { kind: "derived" },
+      herdr: { kind: "derived" },
+      atuin: { kind: "derived" },
     },
   }
 }

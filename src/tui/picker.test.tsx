@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import { testRender } from "@opentui/solid"
 import { loadCatalog } from "../catalog.ts"
-import { loadPalette, type Palette } from "../preview.ts"
+import { loadPalette, type Palette } from "../palette.ts"
 import { Picker } from "./picker.tsx"
 
 const catalog = loadCatalog()

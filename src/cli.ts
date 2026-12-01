@@ -1,4 +1,6 @@
+import { homedir } from "node:os"
 import { apply, ApplyError } from "./apply.ts"
+import { applyApps, checkLinks } from "./apps.ts"
 import { themeCompletions, ZSH_COMPLETION } from "./completions.ts"
 import { CatalogError, findTheme, loadCatalog, type Theme } from "./catalog.ts"
 import { readCurrent, resolveDotfiles } from "./dotfiles.ts"
@@ -86,6 +88,7 @@ export async function run(args: string[], io: Io): Promise<number> {
     case "check": {
       const problems = await checkSetup(ctx.dotfiles, io.system)
       for (const p of problems) io.err(`${p.target}: ${p.message}`)
+      for (const note of await checkLinks(io.env.HOME ?? homedir(), ctx.dotfiles)) io.err(`warning: ${note}`)
       if (problems.length === 0) io.out("every Target is set up")
       return problems.length === 0 ? 0 : 1
     }
@@ -123,6 +126,7 @@ async function applyAndReload(theme: Theme, ctx: Context, io: Io, yes: boolean):
       },
     })
     await reload(theme, { dotfiles: ctx.dotfiles, system: io.system, log: io.out, rexImport: result.rexImport })
+    await applyApps(theme, { home: io.env.HOME ?? homedir(), dotfiles: ctx.dotfiles, system: io.system, log: io.out })
   } catch (error) {
     if (!(error instanceof ApplyError)) throw error
     io.err(error.message)

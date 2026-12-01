@@ -36,3 +36,7 @@ sha256 = "e135d4d83f6c962620a4912c2f2ebae84a79ecff64e8d042d16533ffd49d6c38"
 [btop]
 url = "https://raw.githubusercontent.com/rose-pine/btop/c27e5d48e44e8bd115a2838ecf8cf1f3ea39475e/rose-pine-dawn.theme"
 sha256 = "9c5863fefe2ccce52e06efc0c9d7a6f1f75387e0dec50452bb0bbb56266743ac"
+
+# opencode has one theme per Family; dye picks its dark or light mode from appearance
+[opencode]
+builtin = "rosepine"

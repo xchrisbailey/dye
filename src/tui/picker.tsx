@@ -2,7 +2,7 @@ import { render, useKeyboard, useRenderer } from "@opentui/solid"
 import { createSignal, For, Show, type Accessor } from "solid-js"
 import type { Theme } from "../catalog.ts"
 import type { Context } from "../cli.ts"
-import { loadPalette, type Palette } from "../preview.ts"
+import { loadPalette, type Palette } from "../palette.ts"
 
 const DIM = "#808080"
 const HIGHLIGHT = "#3a3a4a"
