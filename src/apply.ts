@@ -62,8 +62,8 @@ export async function apply(theme: Theme, deps: ApplyDeps): Promise<ApplyResult>
 
   const fetched: Edit[] = []
   for (const install of fileInstalls) {
-    fetched.push({ path: install.path, content: await download(install.port, system) })
-    log(`fetched ${install.port.url}`)
+    fetched.push({ path: install.path, content: await portContent(install.port, system) })
+    if (install.port.source.kind === "url") log(`fetched ${install.port.source.url}`)
   }
 
   const edits = [...fetched, ...(await renderEdits(theme, deps, listed, fetched))]
@@ -120,6 +120,7 @@ async function missingFiles(theme: Theme, dotfiles: string): Promise<FileInstall
     ["bat", ports.bat, PATHS.batThemes],
     ["eza", ports.eza, PATHS.ezaThemes],
     ["btop", ports.btop, PATHS.btopThemes],
+    ["vivid", ports.vivid, PATHS.vividThemes],
   ] as const
   const missing: FileInstall[] = []
   for (const [target, port, dir] of candidates) {
@@ -132,15 +133,17 @@ async function missingFiles(theme: Theme, dotfiles: string): Promise<FileInstall
 }
 
 // The hash pins the exact bytes nix will build, so a changed or tampered upstream file is refused.
-async function download(port: FilePort, system: System): Promise<Uint8Array> {
+async function portContent(port: FilePort, system: System): Promise<string | Uint8Array> {
+  const source = port.source
+  if (source.kind === "bundled") return source.content
   let body: Uint8Array
   try {
-    body = await system.fetch(port.url)
+    body = await system.fetch(source.url)
   } catch (error) {
-    throw new ApplyError(`could not fetch ${port.url}: ${error instanceof Error ? error.message : error}`)
+    throw new ApplyError(`could not fetch ${source.url}: ${error instanceof Error ? error.message : error}`)
   }
   const actual = new Bun.CryptoHasher("sha256").update(body).digest("hex")
-  if (actual !== port.sha256) throw new ApplyError(`${port.url} has sha256 ${actual}, expected ${port.sha256}`)
+  if (actual !== source.sha256) throw new ApplyError(`${source.url} has sha256 ${actual}, expected ${source.sha256}`)
   return body
 }
 

@@ -1,0 +1,36 @@
+name = "Kanagawa Wave"
+family = "Kanagawa"
+appearance = "dark"
+
+[ghostty]
+builtin = "Kanagawa Wave"
+
+[rex]
+name = "kanagawa-wave"
+
+[nvim]
+plugin = "rebelot/kanagawa.nvim"
+colorscheme = "kanagawa-wave"
+
+[bat]
+url = "https://raw.githubusercontent.com/obergodmar/kanagawa-tmTheme/6a8f523f2f6f64f8e362f4ee59c0b610a1a3d2f7/Kanagawa.tmTheme"
+sha256 = "610ad8d5f9171f043b4f703a170fa371e7c00eab75927e250cbaa69e9fb9818f"
+name = "Kanagawa"
+
+[fzf]
+colors = [
+  "bg:#1f1f28", "bg+:#2d4f67", "fg:#dcd7ba", "fg+:#dcd7ba",
+  "hl:#7e9cd8", "hl+:#7fb4ca", "info:#98bb6c", "prompt:#957fb8",
+  "pointer:#ff5d62", "marker:#e6c384", "spinner:#7aa89f", "header:#ffa066",
+  "border:#54546d", "selected-bg:#223249", "label:#dcd7ba",
+]
+
+[vivid]
+bundled = "vivid/kanagawa-wave.yml"
+
+[eza]
+url = "https://raw.githubusercontent.com/eza-community/eza-themes/21184b55bfe34e8473c8160f9de0c03e4f76857f/themes/kanagawa-wave.yml"
+sha256 = "c741d2c86a25b15c437a7da69133ca22975dd52e441af13a36923335ecc429c8"
+
+[btop]
+builtin = "kanagawa-wave"

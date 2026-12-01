@@ -1,0 +1,36 @@
+name = "Kanagawa Lotus"
+family = "Kanagawa"
+appearance = "light"
+
+[ghostty]
+builtin = "Kanagawa Lotus"
+
+[rex]
+name = "kanagawa-lotus"
+
+[nvim]
+plugin = "rebelot/kanagawa.nvim"
+colorscheme = "kanagawa-lotus"
+
+[bat]
+url = "https://raw.githubusercontent.com/obergodmar/kanagawa-tmTheme/6a8f523f2f6f64f8e362f4ee59c0b610a1a3d2f7/Kanagawa%20Lotus.tmTheme"
+sha256 = "8749fafd2859891b83a5d2761a617ba3af263f1a66afec4a003574b39735f56c"
+name = "Kanagawa Lotus"
+
+[fzf]
+colors = [
+  "bg:#f2ecbc", "bg+:#c9cbd1", "fg:#545464", "fg+:#43436c",
+  "hl:#4d699b", "hl+:#4e8ca2", "info:#6f894e", "prompt:#624c83",
+  "pointer:#c84053", "marker:#77713f", "spinner:#597b75", "header:#cc6d00",
+  "border:#a09cac", "selected-bg:#e5ddb0", "label:#545464",
+]
+
+[vivid]
+bundled = "vivid/kanagawa-lotus.yml"
+
+[eza]
+url = "https://raw.githubusercontent.com/eza-community/eza-themes/21184b55bfe34e8473c8160f9de0c03e4f76857f/themes/kanagawa-lotus.yml"
+sha256 = "6535943049ce7d6c0ce184c782fc3db19b718319cec359ac7561825682330fbb"
+
+[btop]
+builtin = "kanagawa-lotus"

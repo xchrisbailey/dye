@@ -53,8 +53,9 @@ const fetchedLatte: Theme = {
   ...latte,
   ports: {
     ...latte.ports,
-    eza: { kind: "file", url: EZA.url, sha256: sha(EZA.body), fileName: "latte.yml" },
-    btop: { kind: "file", url: BTOP.url, sha256: sha(BTOP.body), fileName: "latte_x.theme" },
+    eza: { kind: "file", fileName: "latte.yml", source: { kind: "url", url: EZA.url, sha256: sha(EZA.body) } },
+    btop: { kind: "file", fileName: "latte_x.theme", source: { kind: "url", url: BTOP.url, sha256: sha(BTOP.body) } },
+    vivid: { kind: "file", fileName: "latte-x.yml", source: { kind: "bundled", path: "vivid/latte-x.yml", content: "colors: {}\n" } },
     nvim: { kind: "nvim", repo: "rebelot/kanagawa.nvim", colorscheme: "kanagawa-lotus" },
   },
 }
@@ -71,6 +72,7 @@ describe("Apply", () => {
     const lua = await t.read(PATHS.nvimDye)
     expect(lua).toContain('vim.cmd.colorscheme("catppuccin-latte")')
     expect(lua).toContain('require("catppuccin").setup(opts)')
+    expect(lua).toContain('vim.o.background = "light"\n\t\t\tvim.cmd.colorscheme("catppuccin-latte")')
     expect(await t.read(PATHS.batNix)).toContain('theme = "Catppuccin Latte";')
     expect(await t.read(PATHS.btopConf)).toContain('color_theme = "catppuccin_latte"')
     expect(await t.read(PATHS.ezaTheme)).toBe("colourful: true # latte\n")
@@ -129,11 +131,13 @@ describe("Apply", () => {
     await t.run()
 
     expect(t.asked).toHaveLength(1)
-    expect(t.asked[0]?.map((i) => i.target)).toEqual(["eza", "btop", "nvim"])
+    expect(t.asked[0]?.map((i) => i.target)).toEqual(["eza", "btop", "vivid", "nvim"])
     expect(await t.read(`${PATHS.ezaThemes}/latte.yml`)).toBe(EZA.body)
     expect(await t.read(PATHS.ezaTheme)).toBe(EZA.body)
     expect(await t.read(`${PATHS.btopThemes}/latte_x.theme`)).toBe(BTOP.body)
     expect(await t.read(PATHS.btopConf)).toContain('color_theme = "latte_x"')
+    expect(await t.read(`${PATHS.vividThemes}/latte-x.yml`)).toBe("colors: {}\n")
+    expect(await t.read(PATHS.dyeZsh)).toContain("vivid generate ~/.config/vivid/themes/latte-x.yml")
 
     // the new plugin is active and the one already listed stays, lazily
     const lua = await t.read(PATHS.nvimDye)

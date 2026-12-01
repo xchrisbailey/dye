@@ -1,0 +1,37 @@
+name = "Tokyonight Day"
+family = "Tokyonight"
+appearance = "light"
+
+[ghostty]
+builtin = "TokyoNight Day"
+
+[rex]
+name = "tokyonight-day"
+
+[nvim]
+plugin = "folke/tokyonight.nvim"
+colorscheme = "tokyonight-day"
+
+[bat]
+url = "https://raw.githubusercontent.com/folke/tokyonight.nvim/d8e9ca64c0b8e574051f14bf1486ecd12b81de89/extras/sublime/tokyonight_day.tmTheme"
+sha256 = "f6197768180631b91c8f860f6ec4ee6120c367fdda2155e260cb8b087527a07e"
+name = "tokyonight_day"
+
+[fzf]
+colors = [
+  "bg+:#b7c1e3", "bg:#d0d5e3", "border:#4094a3", "fg:#3760bf",
+  "gutter:#d0d5e3", "header:#b15c00", "hl+:#188092", "hl:#188092",
+  "info:#8990b3", "marker:#d20065", "pointer:#d20065", "prompt:#188092",
+  "query:#3760bf:regular", "scrollbar:#4094a3", "separator:#b15c00", "spinner:#d20065",
+]
+
+[vivid]
+builtin = "tokyonight-day"
+
+[eza]
+url = "https://raw.githubusercontent.com/folke/tokyonight.nvim/d8e9ca64c0b8e574051f14bf1486ecd12b81de89/extras/eza/tokyonight_day.yml"
+sha256 = "e3f7e03e21f75edd0620764e4e7e24a5484758a8a742531ee0bbf912b6da7eae"
+
+[btop]
+url = "https://raw.githubusercontent.com/folke/tokyonight.nvim/d8e9ca64c0b8e574051f14bf1486ecd12b81de89/extras/btop/tokyonight_day.theme"
+sha256 = "3d13690238ee36df22ab3a9d26b1ab4844abe7c1727659c3fed3213257cd4966"

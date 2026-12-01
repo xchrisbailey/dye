@@ -1,0 +1,38 @@
+name = "Rosé Pine Moon"
+family = "Rosé Pine"
+appearance = "dark"
+
+[ghostty]
+builtin = "Rose Pine Moon"
+
+[rex]
+name = "rose-pine-moon"
+
+[nvim]
+plugin = "rose-pine/neovim"
+name = "rose-pine"
+colorscheme = "rose-pine-moon"
+
+[bat]
+url = "https://raw.githubusercontent.com/rose-pine/tm-theme/6d556734541ccb04172e81fd58de4a35fff72d19/dist/rose-pine-moon.tmTheme"
+sha256 = "2fb156b3f27ed3d86f65165534161b092e1df7c15a4eaba87bb42fcb366cdf6d"
+name = "rose-pine-moon"
+
+[fzf]
+colors = [
+  "fg:#908caa", "bg:#232136", "hl:#ea9a97", "fg+:#e0def4",
+  "bg+:#393552", "hl+:#ea9a97", "border:#44415a", "header:#3e8fb0",
+  "gutter:#232136", "spinner:#f6c177", "info:#9ccfd8", "pointer:#c4a7e7",
+  "marker:#eb6f92", "prompt:#908caa",
+]
+
+[vivid]
+builtin = "rose-pine-moon"
+
+[eza]
+url = "https://raw.githubusercontent.com/eza-community/eza-themes/21184b55bfe34e8473c8160f9de0c03e4f76857f/themes/rose-pine-moon.yml"
+sha256 = "17de9825cb675d45e9bd2c307f472395770acd5ba6147d3a0680b6eaca2c1976"
+
+[btop]
+url = "https://raw.githubusercontent.com/rose-pine/btop/c27e5d48e44e8bd115a2838ecf8cf1f3ea39475e/rose-pine-moon.theme"
+sha256 = "88936158043ac7397a12c234c16c6d375e3f2aa67b61664525aa853998cb3bc8"

@@ -60,7 +60,7 @@ async function reloadNvim(theme: Theme, deps: ReloadDeps, warn: (msg: string) =>
   const colorscheme = theme.ports.nvim.colorscheme
   let reloaded = 0
   for (const socket of await nvimSockets(dir)) {
-    const res = await system.exec("nvim", ["--server", socket, "--remote-expr", `execute('colorscheme ${colorscheme}')`], { timeoutMs: 5_000 })
+    const res = await system.exec("nvim", ["--server", socket, "--remote-expr", `execute('set background=${theme.appearance} | colorscheme ${colorscheme}')`], { timeoutMs: 5_000 })
     // a socket left behind by an nvim that exited refuses the connection; skip it quietly
     if (/connection refused|no such file/i.test(res.stderr)) continue
     if (res.code !== 0 || /E185/.test(res.stdout + res.stderr)) {

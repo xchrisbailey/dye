@@ -16,16 +16,31 @@ export function renderGhostty(theme: Theme): string {
 const FZF_LAYOUT = ["--highlight-line", "--info=inline-right", "--ansi", "--layout=reverse", "--border=none", "--multi"]
 
 export function renderZsh(theme: Theme): string {
-  const vivid = theme.ports.vivid.name
   const opts = [...FZF_LAYOUT, ...chunk(theme.ports.fzf.colors, 4).map((group) => `--color=${group.join(",")}`)]
   return [
     `# ${HEADER}`,
     `# Theme: ${theme.id}`,
     `export FZF_DEFAULT_OPTS="\\`,
     ...opts.map((opt, i) => `    ${opt}${i === opts.length - 1 ? `"` : " \\"}`),
-    `_zcache vivid-${shellWord(vivid)} vivid generate ${shellWord(vivid)} && export LS_COLORS="$(<$REPLY)"`,
+    ...renderVivid(theme),
     "",
   ].join("\n")
+}
+
+function renderVivid(theme: Theme): string[] {
+  const port = theme.ports.vivid
+  if (port.kind === "builtin") {
+    const name = shellWord(port.name)
+    return [`_zcache vivid-${name} vivid generate ${name} && export LS_COLORS="$(<$REPLY)"`]
+  }
+  // a custom theme is generated from its file; listing it as a cache dependency
+  // regenerates LS_COLORS when nix deploys a new version of the file
+  const path = `~/.config/vivid/themes/${shellWord(port.fileName)}`
+  return [
+    `_zcache_deps=(${path})`,
+    `_zcache vivid-${shellWord(port.fileName.replace(/\.ya?ml$/, ""))} vivid generate ${path} && export LS_COLORS="$(<$REPLY)"`,
+    "_zcache_deps=()",
+  ]
 }
 
 /** Repos of the nvim plugins already listed in dye.lua, so Installed plugins stay listed. */
@@ -55,7 +70,8 @@ export function renderLua(theme: Theme, catalog: Theme[], listed: string[]): str
       if (port.opts) lines.push(`\t\topts = ${lua(port.opts, 2)},`)
       lines.push("\t\tconfig = function(_, opts)")
       if (port.opts) lines.push(`\t\t\trequire(${lua(nvimModule(port))}).setup(opts)`)
-      lines.push(`\t\t\tvim.cmd.colorscheme(${lua(port.colorscheme)})`, "\t\tend,")
+      // some colorschemes (kanagawa-lotus) leave background alone, so the Theme's Appearance sets it
+      lines.push(`\t\t\tvim.o.background = ${lua(theme.appearance)}`, `\t\t\tvim.cmd.colorscheme(${lua(port.colorscheme)})`, "\t\tend,")
     } else {
       lines.push("\t\tlazy = true,")
       if (port.opts) lines.push(`\t\topts = ${lua(port.opts, 2)},`)
