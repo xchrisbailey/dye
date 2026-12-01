@@ -31,7 +31,7 @@ export async function makeDotfiles(files: Record<string, string> = FIXTURE_FILES
 }
 
 export type Call = { cmd: string; args: string[] }
-type Handler = (cmd: string, args: string[]) => ExecResult | undefined
+export type Handler = (cmd: string, args: string[]) => ExecResult | undefined
 
 const ok = (stdout = ""): ExecResult => ({ code: 0, stdout, stderr: "" })
 

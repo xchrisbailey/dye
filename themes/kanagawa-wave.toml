@@ -34,3 +34,7 @@ sha256 = "c741d2c86a25b15c437a7da69133ca22975dd52e441af13a36923335ecc429c8"
 
 [btop]
 builtin = "kanagawa-wave"
+
+# opencode has one theme per Family; dye picks its dark or light mode from appearance
+[opencode]
+builtin = "kanagawa"

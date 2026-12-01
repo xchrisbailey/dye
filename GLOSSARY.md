@@ -24,6 +24,14 @@ _Avoid_: Integration, plugin, adapter, app
 A **Theme**'s version for one **Target**, such as the kanagawa.nvim plugin or a Catppuccin btop theme file.
 _Avoid_: Asset, adapter, theme file
 
+**Palette**:
+The colours a **Theme**'s ghostty **Port** sets (16 ANSI colours, background, foreground, cursor), from which previews and **Derived Ports** are drawn.
+_Avoid_: Colours, scheme
+
+**Derived Port**:
+A **Port** dye generates from the **Theme**'s **Palette** when no hand-made one exists for that **Target**.
+_Avoid_: Generated theme, fallback
+
 **Install**:
 Adding a missing **Port** to the dotfiles so its **Target** can use it.
 _Avoid_: Provision, fetch, setup

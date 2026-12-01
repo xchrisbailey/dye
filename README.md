@@ -1,6 +1,6 @@
 # dye
 
-Switches the colour theme of every terminal and terminal app on this machine in one step: ghostty, Rex, nvim, bat, fzf, vivid (`LS_COLORS`), eza and btop. See [`GLOSSARY.md`](GLOSSARY.md) for the vocabulary and [`docs/adr/`](docs/adr) for why it works through nix.
+Switches the colour theme of every terminal and terminal app on this machine in one step: ghostty, Rex, nvim, bat, fzf, vivid (`LS_COLORS`), eza, btop, opencode, Claude Code, Codex, omp, herdr and atuin. See [`GLOSSARY.md`](GLOSSARY.md) for the vocabulary and [`docs/adr/`](docs/adr) for why it works through nix.
 
 ## Usage
 
@@ -25,6 +25,7 @@ An Apply:
 3. writes the dye-owned files in the dotfiles and `git add`s them, without committing
 4. runs `sudo darwin-rebuild switch`
 5. reloads ghostty, every running nvim and Rex
+6. writes the apps that own their config in place (opencode, Claude Code, Codex, omp, herdr, atuin; see [ADR 0002](docs/adr/0002-app-owned-configs-in-place.md)), reloading herdr. Codex sessions need a restart.
 
 If anything fails before the rebuild finishes, every file it touched is restored.
 
@@ -41,6 +42,8 @@ Add `themes/<id>.toml` with a Port for every Target, and import it in `themes/in
 
 - `url` + `sha256`: fetched on Install. The URL must be pinned to a commit.
 - `bundled = "<target>/<file>"`: a file in `themes/ports/`, for when no upstream port exists. Import it in `themes/index.ts` too.
+
+Claude Code, herdr, atuin (and omp, for Themes it has no builtin for) get **Derived Ports**: dye generates their theme from the Theme's ghostty Palette, so a new Theme covers them without any extra files. Codex reuses the bat Port's `.tmTheme` unless the Theme names a Codex builtin.
 
 The Kanagawa vivid themes are bundled. They're vivid's tokyonight-night theme re-coloured from the kanagawa.nvim palette.
 

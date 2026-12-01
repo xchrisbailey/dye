@@ -35,3 +35,10 @@ sha256 = "cda1cc9f6bf5a477e1590c1542b3a8ea64e7eea52b4a98b7284ce429d57600e5"
 [btop]
 url = "https://raw.githubusercontent.com/folke/tokyonight.nvim/d8e9ca64c0b8e574051f14bf1486ecd12b81de89/extras/btop/tokyonight_storm.theme"
 sha256 = "d6ccc502b0d248824f2737c4947ffcecea1264d67d8a4aaf4b3839fe484a533e"
+
+# opencode has one theme per Family; dye picks its dark or light mode from appearance
+[opencode]
+builtin = "tokyonight"
+
+[omp]
+builtin = "dark-tokyo-night"

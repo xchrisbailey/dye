@@ -34,3 +34,7 @@ sha256 = "6535943049ce7d6c0ce184c782fc3db19b718319cec359ac7561825682330fbb"
 
 [btop]
 builtin = "kanagawa-lotus"
+
+# opencode has one theme per Family; dye picks its dark or light mode from appearance
+[opencode]
+builtin = "kanagawa"

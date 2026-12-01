@@ -49,3 +49,13 @@ sha256 = "ffe9d2cea4d20074e3ec1d9b93ae420c7f0b3fc3aba196d06009137b098d8256"
 [btop]
 url = "https://raw.githubusercontent.com/catppuccin/btop/f437574b600f1c6d932627050b15ff5153b58fa3/themes/catppuccin_latte.theme"
 sha256 = "90e963ead5ee083a1359dcb694d9784c1bfe41ec2e0d486d3b04f0d9bdb9173b"
+
+# opencode has one theme per Family; dye picks its dark or light mode from appearance
+[opencode]
+builtin = "catppuccin"
+
+[codex]
+builtin = "catppuccin-latte"
+
+[omp]
+builtin = "light-catppuccin"
