@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import type { FilePort, TargetId, Theme } from "./catalog.ts"
 import { isMissing, PATHS } from "./dotfiles.ts"
-import { btopName, listedPlugins, nixString, portName, renderGhostty, renderLua, renderZsh } from "./render.ts"
+import { batName, btopName, listedPlugins, nixString, renderGhostty, renderLua, renderZsh } from "./render.ts"
 import { findRexTheme, ghosttyThemeFile, listRexThemes } from "./rex.ts"
 import { BAT_THEME, BTOP_THEME, checkSetup } from "./setup.ts"
 import { GHOSTTY_BIN, type System } from "./system.ts"
@@ -158,7 +158,7 @@ async function renderEdits(theme: Theme, { dotfiles, catalog }: ApplyDeps, liste
     { path: PATHS.nvimDye, content: renderLua(theme, catalog, listed) },
     { path: PATHS.dyeZsh, content: renderZsh(theme) },
     { path: PATHS.ezaTheme, content: ezaTheme },
-    { path: PATHS.batNix, content: (await read(PATHS.batNix)).replace(BAT_THEME, (_, lead) => `${lead}${nixString(portName(ports.bat))};`) },
+    { path: PATHS.batNix, content: (await read(PATHS.batNix)).replace(BAT_THEME, (_, lead) => `${lead}${nixString(batName(theme))};`) },
     { path: PATHS.btopConf, content: (await read(PATHS.btopConf)).replace(BTOP_THEME, (_, lead) => `${lead}"${btopName(theme)}"`) },
     { path: PATHS.current, content: `${theme.id}\n` },
   ]

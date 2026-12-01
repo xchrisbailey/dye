@@ -8,6 +8,14 @@ export function portName(port: BuiltinPort | FilePort): string {
   return port.kind === "builtin" ? port.name : port.fileName
 }
 
+/**
+ * The name bat (and delta) select a Theme by. bat names a theme from a
+ * .tmTheme file after the file, without the extension - not after the file name.
+ */
+export function batName(theme: Theme): string {
+  return theme.ports.bat.name
+}
+
 export function renderGhostty(theme: Theme): string {
   return `# ${HEADER}\n# Theme: ${theme.id}\ntheme = ${portName(theme.ports.ghostty)}\n`
 }

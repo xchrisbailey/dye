@@ -149,6 +149,16 @@ describe("Apply", () => {
     expect(staged).toContain(`${PATHS.btopThemes}/latte_x.theme`)
   })
 
+  test("a bat file Port is selected by its theme name, not its file name", async () => {
+    const t = await setup(FIXTURE_FILES, {
+      theme: { ...fetchedLatte, ports: { ...fetchedLatte.ports, bat: { kind: "file", fileName: "Latte X.tmTheme", name: "Latte X", source: { kind: "bundled", path: "bat/Latte X.tmTheme", content: "<plist/>" } } } },
+      files: FETCHABLE,
+    })
+    await t.run()
+    expect(await t.read(PATHS.batNix)).toContain('theme = "Latte X";')
+    expect(await t.read(`${PATHS.batThemes}/Latte X.tmTheme`)).toBe("<plist/>")
+  })
+
   test("a Theme Rex hasn't imported is listed as an Install", async () => {
     const t = await setup(INSTALLED, { handlers: [(cmd) => (cmd === "defaults" ? { code: 0, stdout: rexDefaults([]), stderr: "" } : undefined)] })
     const result = await t.run()

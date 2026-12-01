@@ -117,7 +117,7 @@ function parseTheme(id: string, raw: unknown, bundled: Record<string, string>): 
   const batPort: Ports["bat"] =
     bat.table.builtin !== undefined
       ? { kind: "builtin", name: required(bat.table.builtin, () => bat.fail(`"builtin" must be a name`)) }
-      : { ...parseFile(bat.table, bundled, bat.fail), name: required(bat.table.name, () => bat.fail(`needs "name", the theme name inside the file`)) }
+      : batFile(parseFile(bat.table, bundled, bat.fail), required(bat.table.name, () => bat.fail(`needs "name", the theme name bat lists`)), bat.fail)
 
   const nvim = port("nvim")
   const repo = str(nvim.table.plugin)
@@ -179,6 +179,14 @@ function colorscheme(value: unknown, fail: (msg: string) => Error): string {
   const name = str(value)
   if (!name || !/^[\w.-]+$/.test(name)) throw fail(`"colorscheme" must be a plain name`)
   return name
+}
+
+// bat lists a .tmTheme file's theme under the file's name without the
+// extension, so that is the only name the bat config can select it by
+function batFile(port: FilePort, name: string, fail: (msg: string) => Error): FilePort & { name: string } {
+  const stem = port.fileName.replace(/\.tmTheme$/, "")
+  if (name !== stem) throw fail(`"name" must be "${stem}", the file name bat lists the theme under`)
+  return { ...port, name }
 }
 
 // Ports are written into the dotfiles and built by nix, so a fetched file must
