@@ -51,7 +51,7 @@ describe("live reload", () => {
     expect(t.lines).toEqual(["reloaded ghostty", "reloaded 2 nvim instances", "switched Rex"])
     const nvim = t.calls.filter((c) => c.cmd === "nvim")
     expect(nvim.map((c) => c.args[1]).sort()).toEqual(t.sockets.sort())
-    expect(nvim[0]?.args.slice(2)).toEqual(["--remote-expr", "execute('colorscheme catppuccin-latte')"])
+    expect(nvim[0]?.args.slice(2)).toEqual(["--remote-expr", "execute('set background=light | colorscheme catppuccin-latte')"])
     // the stub's Rex has catppuccin-latte as its second imported theme
     expect(t.rex).toEqual([["client.theme.change", "name=custom-1"]])
   })

@@ -11,7 +11,12 @@ function without(source: unknown, key: string): Record<string, unknown> {
 describe("Theme catalog", () => {
   test("every shipped Theme has a Port for every Target", () => {
     const catalog = loadCatalog()
-    expect(catalog.map((t) => t.id)).toEqual(["catppuccin-latte", "catppuccin-mocha"])
+    expect(catalog.map((t) => t.family)).toEqual([
+      ...Array(2).fill("Catppuccin"),
+      ...Array(3).fill("Kanagawa"),
+      ...Array(3).fill("Rosé Pine"),
+      ...Array(4).fill("Tokyonight"),
+    ])
     for (const theme of catalog) expect(Object.keys(theme.ports).sort()).toEqual([...TARGETS].sort())
   })
 
@@ -30,5 +35,23 @@ describe("Theme catalog", () => {
   test("a bat file Port must name the theme inside the file", () => {
     const bat = { url: "https://example.com/" + "a".repeat(40) + "/x.tmTheme", sha256: "0".repeat(64) }
     expect(() => loadCatalog({ nameless: { ...without(mocha, "bat"), bat } })).toThrow(/\[bat\] needs "name"/)
+  })
+
+  test("a bundled Port must exist in themes/ports", () => {
+    const vivid = { bundled: "vivid/missing.yml" }
+    expect(() => loadCatalog({ x: { ...without(mocha, "vivid"), vivid } }, {})).toThrow(/\[vivid\] bundled file "vivid\/missing.yml" is not in themes\/ports/)
+    expect(loadCatalog({ x: { ...without(mocha, "vivid"), vivid } }, { "vivid/missing.yml": "colors: {}" })[0]?.ports.vivid).toEqual({
+      kind: "file",
+      fileName: "missing.yml",
+      source: { kind: "bundled", path: "vivid/missing.yml", content: "colors: {}" },
+    })
+  })
+
+  test("two Themes can't Install different files under the same name", () => {
+    const eza = (sha: string) => ({ url: "https://example.com/" + "a".repeat(40) + "/same.yml", sha256: sha.repeat(64) })
+    const a = { ...without(mocha, "eza"), eza: eza("1") }
+    const b = { ...without(mocha, "eza"), eza: eza("2") }
+    expect(() => loadCatalog({ a, b })).toThrow(`Theme "b": [eza] file same.yml differs from the one Theme "a" uses`)
+    expect(loadCatalog({ a, b: a })).toHaveLength(2)
   })
 })

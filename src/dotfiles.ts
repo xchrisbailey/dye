@@ -16,6 +16,7 @@ export const PATHS = {
   ezaThemes: "home/Library/Application Support/eza/themes",
   btopConf: "home/.config/btop/btop.conf",
   btopThemes: "home/.config/btop/themes",
+  vividThemes: "home/.config/vivid/themes",
 } as const
 
 export function resolveDotfiles(env: Record<string, string | undefined>): string {

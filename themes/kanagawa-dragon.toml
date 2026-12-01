@@ -1,0 +1,36 @@
+name = "Kanagawa Dragon"
+family = "Kanagawa"
+appearance = "dark"
+
+[ghostty]
+builtin = "Kanagawa Dragon"
+
+[rex]
+name = "kanagawa-dragon"
+
+[nvim]
+plugin = "rebelot/kanagawa.nvim"
+colorscheme = "kanagawa-dragon"
+
+[bat]
+url = "https://raw.githubusercontent.com/obergodmar/kanagawa-tmTheme/6a8f523f2f6f64f8e362f4ee59c0b610a1a3d2f7/Kanagawa%20Dragon.tmTheme"
+sha256 = "1df261cae551b2da37dd39c6439cd6b88c5567d03dc449bacbc9a28ea80c9629"
+name = "Kanagawa Dragon"
+
+[fzf]
+colors = [
+  "bg:#181616", "bg+:#393836", "fg:#c5c9c5", "fg+:#c5c9c5",
+  "hl:#8ba4b0", "hl+:#8ea4a2", "info:#87a987", "prompt:#8992a7",
+  "pointer:#c4746e", "marker:#c4b28a", "spinner:#8ea4a2", "header:#b6927b",
+  "border:#625e5a", "selected-bg:#282727", "label:#c5c9c5",
+]
+
+[vivid]
+bundled = "vivid/kanagawa-dragon.yml"
+
+[eza]
+url = "https://raw.githubusercontent.com/eza-community/eza-themes/21184b55bfe34e8473c8160f9de0c03e4f76857f/themes/kanagawa-dragon.yml"
+sha256 = "d12d21a656ddded383c473311a0a9fde60e06cf63f853e02529767e8b1394fa7"
+
+[btop]
+builtin = "kanagawa-dragon"

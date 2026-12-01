@@ -1,0 +1,166 @@
+#
+# Kanagawa Dragon for vivid, bundled with dye.
+# The tokyonight-night theme from sharkdp/vivid@e000bac,
+# re-coloured from the kanagawa.nvim palette (lua/kanagawa/colors.lua).
+#
+
+colors:
+  fg: "c5c9c5"
+  bg: "181616"
+  gray1: "393836"
+  gray2: "625e5a"
+  gray3: "737c73"
+  red1: "c4746e"
+  red2: "e82424"
+  orange: "b6927b"
+  yellow: "c4b28a"
+  green1: "87a987"
+  green2: "8a9a7b"
+  green3: "8ea4a2"
+  blue1: "949fb5"
+  blue2: "658594"
+  blue3: "8ba4b0"
+  blue4: "949fb5"
+  blue5: "8ea4a2"
+  blue6: "8ba4b0"
+  purple1: "8992a7"
+  purple2: "a292a3"
+  bg_red1: "372726"
+  bg_orange: "342c28"
+  bg_yellow: "37322b"
+  bg_green1: "2c302a"
+  bg_green2: "2d2e28"
+
+core: # See `dircolors -p` for explanations
+  normal_text:
+    foreground: gray3
+
+  regular_file: {}
+
+  reset_to_normal:
+    foreground: gray3
+
+  directory:
+    foreground: blue6
+    font-style: bold
+
+  executable_file: # Files with exec permissions
+    foreground: green1
+    font-style: bold
+
+  file_with_capability:
+    background: gray1
+
+  setuid:
+    background: gray1
+
+  setgid:
+    background: gray1
+
+  sticky:
+    background: gray1
+
+  sticky_other_writable: # Usually a directory on Linux
+    foreground: bg
+    background: blue6
+    font-style: bold
+
+  other_writable: # Ditto ^
+    foreground: blue6
+    background: gray1
+    font-style: bold
+
+  symlink:
+    foreground: blue4
+    font-style: italic
+
+  broken_symlink:
+    foreground: bg
+    background: red2
+
+  missing_symlink_target:
+    foreground: red2
+
+  multi_hard_link: {}
+
+  socket:
+    foreground: green2
+    background: bg_green2
+    font-style: bold
+
+  fifo:
+    foreground: orange
+    background: bg_orange
+    font-style: bold
+
+  door:
+    foreground: green1
+    background: bg_green1
+    font-style: bold
+
+  block_device:
+    foreground: red1
+    background: bg_red1
+    font-style: bold
+
+  character_device:
+    foreground: yellow
+    background: bg_yellow
+    font-style: bold
+
+executable: # Libs and exec binaries (without exec permissions)
+  foreground: green2
+
+archives:
+  foreground: red1
+  font-style: bold
+
+media:
+  audio:
+    foreground: blue3
+    font-style: bold
+  image:
+    foreground: purple1
+    font-style: bold
+  video:
+    foreground: green3
+    font-style: bold
+  fonts:
+    foreground: green2
+    font-style: bold
+  3d:
+    foreground: purple1
+    font-style: bold
+
+office:
+  foreground: purple2
+  font-style: bold
+
+text:
+  foreground: fg
+  configuration:
+    foreground: orange
+    dockerfile:
+      foreground: blue2
+  licenses:
+    foreground: fg
+    font-style: bold
+  special:
+    foreground: blue5
+    font-style: bold
+  todo:
+    foreground: blue1
+    font-style: bold
+
+markup:
+  foreground: fg
+
+programming:
+  foreground: yellow
+  tooling:
+    foreground: blue3
+    continuous-integration:
+      foreground: blue2
+
+unimportant:
+  foreground: gray2

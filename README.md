@@ -30,7 +30,12 @@ dye edits the dotfiles repo at `~/dotfiles`, or `$DYE_DOTFILES` if set.
 
 ## Adding a Theme
 
-Add `themes/<id>.toml` with a Port for every Target, and import it in `themes/index.ts`. The Catppuccin files show each Port kind. A fetched file must use a URL pinned to a commit, plus its `sha256`.
+Add `themes/<id>.toml` with a Port for every Target, and import it in `themes/index.ts`. A file Port is one of:
+
+- `url` + `sha256`: fetched on Install. The URL must be pinned to a commit.
+- `bundled = "<target>/<file>"`: a file in `themes/ports/`, for when no upstream port exists. Import it in `themes/index.ts` too.
+
+The Kanagawa vivid themes are bundled. They're vivid's tokyonight-night theme re-coloured from the kanagawa.nvim palette.
 
 ## Development
 
