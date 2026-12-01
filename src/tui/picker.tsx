@@ -109,14 +109,18 @@ export async function openPicker(ctx: Context): Promise<string | undefined> {
   return new Promise((done) => {
     function App() {
       const renderer = useRenderer()
+      // OpenTUI destroys the renderer itself on SIGHUP/SIGTERM (e.g. the terminal closed) without exiting;
+      // treat that as a dismissal so main can exit instead of the event loop spinning on a dead tty
+      renderer.once("destroy", () => done(undefined))
       return (
         <Picker
           ctx={ctx}
           palettes={palettes}
           onPick={(id) => {
+            // resolve before destroying so the destroy listener's dismissal doesn't win
+            done(id)
             // destroy restores the terminal (alt screen, raw mode) so Apply's prompts and the rebuild print normally
             renderer.destroy()
-            done(id)
           }}
         />
       )
